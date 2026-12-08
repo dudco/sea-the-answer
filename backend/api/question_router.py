@@ -1,6 +1,8 @@
 """Question routing: model tool selection by default (ADR 0024); rule-first routing kept as legacy."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 import json
+import logging
 import os
 import re
 from time import monotonic
@@ -8,10 +10,11 @@ from typing import Literal
 from uuid import UUID, uuid4
 
 import httpx
+import psycopg
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, model_validator
 
-from . import config, dataset_status, llm, navigation_query, question_intent, question_workflows, tool_planner
+from . import config, dataset_status, fault_injection, llm, navigation_query, question_intent, question_workflows, tool_planner
 from tools import execution as tool_dispatch
 from tools import calculation_context
 from . import question_catalog, question_requests, report_conversation, workspace_help
@@ -19,6 +22,8 @@ from .dataset_intent import DATASETS, inventory_request, sources
 from .errors import ApiError, require
 from .question_intent import explanation_request
 from .validation import text, utc_now
+
+logger=logging.getLogger(__name__)
 
 Route=Literal['documents','selected_document','operations_summary','mrv_reference','combined',
               'navigation','data_status','clarify','unsupported']
@@ -349,14 +354,66 @@ def answer(ctx):
         return finalize(ctx,result,routing,evidence)
     period,origin=tool_dispatch.period_source(call,q,summary)
     started=monotonic()
-    result=tool_dispatch.run(ctx,call,period if origin!='none' else None)
-    if calculation is not None:
-        calculation_context.annotate(result,calculation)
-    entry={'name':call.tool.name,'arguments':call.args.model_dump(mode='json'),'status':result.get('status'),
-           'durationMs':round((monotonic()-started)*1000,3)}
+    failure=None
+    try:
+        # A failing tool rolls back only its own writes, so the failure answer can still be saved.
+        with isolated(ctx.db):
+            if call.tool.kind=='data':
+                fault_injection.fail_if_enabled(fault_injection.TOOL_EXECUTION)
+            result=tool_dispatch.run(ctx,call,period if origin!='none' else None)
+    except ApiError as exc:
+        # Intended client responses (403 permission, 409 version conflict, ...) keep their status.
+        if exc.status<500:raise
+        failure=exc.code
+        logger.warning('tool_execution_failed tool=%s code=%s status=%s',call.tool.name,failure,exc.status)
+    except fault_injection.InjectedFault as exc:
+        failure=exc.code
+        logger.warning('tool_execution_failed tool=%s code=%s (test fault injection)',call.tool.name,failure)
+    except Exception as exc:
+        failure=tool_error_code(exc)
+        logger.exception('tool_execution_failed tool=%s code=%s',call.tool.name,failure)
+    entry={'name':call.tool.name,'arguments':call.args.model_dump(mode='json'),
+           'status':'failed' if failure else result.get('status')}
+    if failure:
+        entry['errorCode']=failure
+    else:
+        if calculation is not None:
+            calculation_context.annotate(result,calculation)
+    entry['durationMs']=round((monotonic()-started)*1000,3)
     if origin=='question':entry['periodSource']='question'
     log.append(entry)
+    if failure:
+        result=tool_failure(ctx,call.tool.name,failure)
     return finalize(ctx,result,routing,evidence)
+
+
+TOOL_FAILURE_NOTICE=('요청한 계산·조회 도구를 실행하지 못해 결과를 만들지 않았습니다. '
+                     '잠시 후 다시 시도하거나 관리자에게 문의해 주세요.')
+TOOL_FAILURE_NOTICE_EN=('The requested calculation or lookup tool could not run, so no result was produced. '
+                        'Try again later or contact an administrator.')
+
+
+def isolated(db):
+    savepoint=getattr(db,'savepoint',None)
+    return savepoint() if callable(savepoint) else nullcontext()
+
+
+def tool_error_code(exc):
+    """A fixed code for the user and the routing log; never the exception text."""
+    if isinstance(exc,tool_dispatch.ArgumentError):return exc.code
+    if isinstance(exc,psycopg.Error):return 'DATA_SOURCE_UNAVAILABLE'
+    return 'TOOL_INTERNAL_ERROR'
+
+
+def tool_failure(ctx,tool,code):
+    """Save an answer that states the tool failed; it carries no numbers, toolRuns or operations."""
+    language=ctx.body.get('language','auto')
+    en=language=='en' or language=='auto' and not re.search(r'[가-힣]',ctx.body['question'])
+    notice=(TOOL_FAILURE_NOTICE_EN+f' (error code: {code})') if en else (TOOL_FAILURE_NOTICE+f' (오류 코드: {code})')
+    answer=tool_dispatch.save(ctx,{'task':'tool','status':'tool_failed','notice':notice,
+        'warnings':['TOOL_EXECUTION_FAILED'],'toolFailure':{'tool':tool,'errorCode':code}})
+    ctx.db.audit(ctx.user,'error','도구 실행 실패',answer['id'],{'tool':tool,'errorCode':code,'queryId':answer['id']})
+    return answer
 
 
 def legacy_answer(ctx):

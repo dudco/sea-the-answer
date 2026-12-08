@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+
 import psycopg
 from psycopg.rows import dict_row
 
@@ -28,6 +30,16 @@ class Database:
                 self.db.commit()
         finally:
             self.db.close()
+
+    @contextmanager
+    def savepoint(self):
+        """Run a step inside a SAVEPOINT so its failure rolls back only that step's writes.
+
+        psycopg turns a nested transaction() into SAVEPOINT/RELEASE, or ROLLBACK TO SAVEPOINT
+        when the block raises; the request transaction itself stays usable.
+        """
+        with self.db.transaction():
+            yield
 
     def one(self, sql: str, params: tuple = ()) -> dict | None:
         return self.db.execute(sql, params).fetchone()

@@ -13,7 +13,7 @@ import psycopg
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from . import config
+from . import config, fault_injection
 from .errors import ApiError
 from .web.backup_job import automatic_backup_loop
 from .web.handler import router as api_router
@@ -21,6 +21,7 @@ from .web.handler import router as api_router
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    fault_injection.log_startup()
     task = asyncio.create_task(automatic_backup_loop())
     try:
         yield
