@@ -1,5 +1,6 @@
 """Question routing: model tool selection by default (ADR 0024); rule-first routing kept as legacy."""
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 import json
 import os
 import re
@@ -14,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, model_validator
 from . import config, dataset_status, llm, navigation_query, question_intent, question_workflows, tool_planner
 from tools import execution as tool_dispatch
 from tools import calculation_context
-from . import question_catalog, question_requests, report_conversation, workspace_help
+from . import question_catalog, question_requests, report_conversation, retired_documents, workspace_help
 from .dataset_intent import DATASETS, inventory_request, sources
 from .errors import ApiError, require
 from .question_intent import explanation_request
@@ -190,26 +191,49 @@ def previous_summary(ctx):
     return summary
 
 
-def finalize(ctx,answer,routing,related=()):
+def finalize(ctx,answer,routing,related=(),retired=()):
     answer['routing']={**(answer.get('routing') if isinstance(answer.get('routing'),dict) else {}),**routing}
     if related and not answer.get('evidence'):answer['relatedEvidence']=list(related)
+    # Retired documents are named, never cited (FUNC-06).
+    if retired:retired_documents.annotate(answer,retired)
     ctx.db.run('UPDATE queries SET response=%s WHERE id=%s',(Jsonb(answer),answer['id']))
     return answer
+
+
+def document_answer(ctx,fields,evidence,retired):
+    # Pass retired mentions only when present so the keyword lookup skips them.
+    extra={'retired_mentions':list(retired)} if retired else {}
+    return ctx.db.answer(ctx.user,fields,evidence=evidence,**extra)
+
+
+def retired_scope(call,documents,retired,routing):
+    """Drop retired documents from a model-selected scope; they only get a notice."""
+    kept,dropped=retired_documents.current_mentions(call.args.document_mentions,documents)
+    if not dropped:return call,retired
+    known={r['document_id'] for r in retired}
+    retired=[*retired,*[m for m in dropped if m['document_id'] not in known]]
+    routing['retiredMentionsSkipped']=len(call.args.document_mentions)-len(kept)
+    if not kept:
+        routing['requested']=[call.tool.name]
+        return None,retired
+    return replace(call,args=call.args.model_copy(update={'document_mentions':kept})),retired
 
 
 def answer_document_request(ctx,q,documents):
     retrieval_question=q
     matches=question_requests.document_matches(q,documents)
+    retired=retired_documents.mentioned(q,documents)
     excludes=[];includes=[];preferred=False
     for start,end,identifier in matches:
         suffix=q[end:end+22].lstrip(" '’”\")")
-        prefix=q[max(0,start-15):start]
-        if re.match(r'(?:문서)?(?:는|은|를|을)?\s*(?:제외|빼고|말고)',suffix) or re.search(r'exclud(?:e|ing)\s*$',prefix,re.I):
+        if question_requests.excluded_mention(q,start,end):
             excludes.append(identifier)
         else:
             includes.append(identifier)
             preferred=preferred or bool(re.match(r'(?:를|을)?\s*우선',suffix))
     strict=bool(re.search(r'(?:문서|자료|매뉴얼)(?:에서|로|으로)?만|(?:만|에서)\s*(?:인용|참고|찾|답)|only (?:use|from)',q,re.I))
+    # Only retired documents named: answer from current documents with a notice.
+    if not matches and retired:return None
     reuse=not matches and re.search(r'(?:같은|동일한|그|방금|앞서)\s*(?:문서|자료)|same (?:source|document)',q,re.I)
     if reuse:
         prior=question_requests.previous_answer(ctx)
@@ -241,8 +265,8 @@ def answer_document_request(ctx,q,documents):
     evidence=search(ids)
     if preferred and not strict:evidence+=search([i for i in eligible if i not in ids])
     fields={**ctx.body,'task':'documents','mode':'llm'}
-    result=ctx.db.answer(ctx.user,fields,evidence=evidence[:12])
-    return finalize(ctx,result,{'method':'explicit_scope','route':'selected_document','documentIds':ids})
+    result=document_answer(ctx,fields,evidence[:12],retired)
+    return finalize(ctx,result,{'method':'explicit_scope','route':'selected_document','documentIds':ids},retired=retired)
 
 
 
@@ -302,6 +326,7 @@ def answer(ctx):
         titles=[d.get('title','') for d in documents]
         scoped=answer_document_request(ctx,q,documents)
         if scoped is not None:return scoped
+        retired=retired_documents.mentioned(q,documents)
         future=(pool.submit(lambda: [calculation.call] if calculation.call else []) if calculation is not None else
                 pool.submit(tool_planner.plan,q,today=question_intent.local_today(),summary=summary,documents=titles,settings=settings))
         searched=monotonic()
@@ -325,28 +350,34 @@ def answer(ctx):
         routing['method']='calculation_followup'
         if calculation.error:
             result=tool_dispatch.clarification(ctx,'CALCULATION_CONTEXT_REQUIRED',calculation.error)
-            return finalize(ctx,result,routing,evidence)
+            return finalize(ctx,result,routing,evidence,retired)
     if error:
         routing['error']=error
         result=tool_dispatch.clarification(ctx,'MODEL_ROUTING_UNAVAILABLE','AI 모델이 질문에 필요한 도구를 고르지 못했습니다. '
             '잠시 후 다시 시도하거나 대상·기간을 더 구체적으로 적어 주세요. 관련 문서 검색 결과는 함께 표시합니다.')
-        return finalize(ctx,result,routing,evidence)
+        return finalize(ctx,result,routing,evidence,retired)
     if len(calls)>1:
         routing['requested']=[c.tool.name for c in calls]
         result=tool_dispatch.clarification(ctx,'MULTIPLE_TOOLS_REQUESTED','한 번에 한 가지 작업만 실행할 수 있습니다. '
             '확인할 작업 하나를 골라 다시 질문해 주세요.')
-        return finalize(ctx,result,routing,evidence)
+        return finalize(ctx,result,routing,evidence,retired)
     if not calls:
         if search_failure:raise search_failure
-        result=ctx.db.answer(ctx.user,{**body,'task':'documents','mode':'llm'},evidence=evidence)
-        return finalize(ctx,result,routing)
+        result=document_answer(ctx,{**body,'task':'documents','mode':'llm'},evidence,retired)
+        return finalize(ctx,result,routing,retired=retired)
     call=calls[0]
     try:tool_dispatch.check_mentions(call,q,summary)
     except tool_dispatch.ArgumentError as exc:
         routing['requested']=[call.tool.name]
         result=tool_dispatch.clarification(ctx,exc.code,'질문에 없는 선박·항구·문서·기간이 선택되어 실행하지 않았습니다. '
             '대상을 질문에 직접 적어 다시 질문해 주세요.')
-        return finalize(ctx,result,routing,evidence)
+        return finalize(ctx,result,routing,evidence,retired)
+    if call.tool.name=='ask_selected_documents':
+        call,retired=retired_scope(call,documents,retired,routing)
+        if call is None:
+            if search_failure:raise search_failure
+            result=document_answer(ctx,{**body,'task':'documents','mode':'llm'},evidence,retired)
+            return finalize(ctx,result,routing,retired=retired)
     period,origin=tool_dispatch.period_source(call,q,summary)
     started=monotonic()
     result=tool_dispatch.run(ctx,call,period if origin!='none' else None)
@@ -356,7 +387,7 @@ def answer(ctx):
            'durationMs':round((monotonic()-started)*1000,3)}
     if origin=='question':entry['periodSource']='question'
     log.append(entry)
-    return finalize(ctx,result,routing,evidence)
+    return finalize(ctx,result,routing,evidence,retired)
 
 
 def legacy_answer(ctx):

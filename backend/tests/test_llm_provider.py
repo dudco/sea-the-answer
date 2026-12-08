@@ -218,6 +218,9 @@ class MemoryWorkspace(AnswerStore):
     def allowed_document_ids(self, _user):
         return ["doc-1"]
 
+    def retired_candidates(self, _user):
+        return []
+
     def can_read_document(self, _user, document_id):
         return document_id == "doc-1"
 

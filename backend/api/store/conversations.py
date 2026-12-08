@@ -35,6 +35,9 @@ class ConversationStore:
             return False
         if not all(self.can_read_document(user, doc_id) for doc_id in report_source_ids(answer)):
             return False
+        # Retired-document notices name a document, so they follow its reading scope too.
+        if not all(self.can_read_document(user, item["document_id"]) for item in answer.get("retiredMatches") or []):
+            return False
         catalog=answer.get('catalog',{})
         for item in catalog.get('items',[]):
             if catalog['kind']=='documents' and not self.can_read_document(user,item['id']):

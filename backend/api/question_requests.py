@@ -163,6 +163,14 @@ def document_matches(q, documents):
     return [(a,b,k) for a,b,k in matches if not any(c<=a and e>=b and (a,b)!=(c,e) for c,e,_ in matches)]
 
 
+def excluded_mention(q, start, end):
+    """True when the matched title is followed or preceded by an exclusion phrase."""
+    suffix=q[end:end+22].lstrip(" '’”\")")
+    prefix=q[max(0,start-15):start]
+    return bool(re.match(r'(?:문서)?(?:는|은|를|을)?\s*(?:제외|빼고|말고)',suffix)
+                or re.search(r'exclud(?:e|ing)\s*$',prefix,re.I))
+
+
 def report_source_ids(answer):
     return {doc_id for field in ('reportDraft','reportContext')
             for doc_id in (answer.get(field) or {}).get('sources',[])}
