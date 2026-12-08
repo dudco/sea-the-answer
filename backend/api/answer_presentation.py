@@ -92,7 +92,66 @@ def validate_document_table(table: object, evidence: list[dict]) -> dict:
             exact=source_quote(citation['quote'],sources[citation['chunkId']],MAX_CELL)
             if exact is None:raise ValueError('Invalid document table citation')
             citation['quote']=exact
+        quotes=' '.join(citation['quote'] for citation in row['citations'])
+        for index,value in enumerate(row['cells']):
+            def restore_percent(match):
+                number=match[1]
+                source_value=r'(?<![\d.])'+re.escape(number)+r'\s*%\s*m\s*/\s*m(?!\w)'
+                return number+'% m/m' if re.search(source_value,quotes,re.I) else match[0]
+            row['cells'][index]=re.sub(r'(?<![\d.])(\d+(?:\.\d+)?)\s+m\s*/\s*m(?!\w)',restore_percent,value,flags=re.I)
     return {**deepcopy(table), "source": "documents", "truncated": False, "totalRows": len(table["rows"])}
+
+
+def sulfur_limit_table(question, evidence, language):
+    """Extract the two explicitly stated general limits from an allowed IMO summary."""
+    if not re.search(r'황\s*(?:함유량|함량)|sul(?:ph|f)ur content',question,re.I) or re.search(
+        r'지중해|캐나다|노르웨이|Mediterranean|Canada|Norway',question,re.I
+    ):
+        return None
+    areas=[(r'배출규제해역(?:\s*\(ECA\))?\s*(?:밖|외)|그\s*밖의\s*해역|outside (?:the )?ECAs?',
+            'ECA 외 해역','Outside ECA'),
+           (r'(?:배출규제해역(?:\s*\(ECA\))?|지정\s*해역|ECA)\s*(?:안|내)|inside (?:the )?ECAs?',
+            'ECA 내 해역','Inside ECA')]
+    rows=[]
+    for area,ko,en in areas:
+        hits={}
+        for source in evidence:
+            if not re.search(r'IMO\s*2020',source.get('title',''),re.I):
+                continue
+            for match in re.finditer(r'(?:'+area+r')[^\n。!?;]{0,80}?(\d{1,2}\.\d+)\s*%\s*m\s*/\s*m',
+                                     source['text'],re.I):
+                hits.setdefault(match[1],{'chunkId':source['id'],'quote':match[0]})
+        if len(hits)!=1:
+            return None
+        value,citation=next(iter(hits.items()))
+        rows.append({'cells':[en if language=='en' else ko,f'{value}% m/m'],'citations':[citation]})
+    return validate_document_table({'type':'table','title':'Fuel sulfur limits' if language=='en' else '해역별 연료 황 함유량 한도',
+        'columns':['Area','Limit'] if language=='en' else ['해역','한도'],'rows':rows},evidence)
+
+
+def cii_reduction_table(question, evidence, language):
+    if not re.search(r'MEPC\s*\.?\s*400\s*\(\s*83\s*\)|CII.{0,18}감축계수',question,re.I):
+        return None
+    years=list(dict.fromkeys(re.findall(r'(?<!\d)20\d{2}(?!\d)',question)))
+    if not years:
+        return None
+    matches={year:{} for year in years}
+    for source in evidence:
+        if not re.search(r'MEPC\s*\.?\s*400\s*\(\s*83\s*\)',source.get('title',''),re.I):
+            continue
+        if not re.search(r'reduction\s+factor|감축\s*계수',source['text'],re.I):
+            continue
+        for row in re.finditer(r'^\s*\|?\s*(20\d{2})\s*(?:\|\s*)?(\d+(?:\.\d+)?)\s*%',source['text'],re.M):
+            if row[1] in matches:
+                matches[row[1]].setdefault(row[2],{'chunkId':source['id'],'quote':row[0].strip()})
+    if any(len(values)!=1 for values in matches.values()):
+        return None
+    rows=[]
+    for year in years:
+        value,citation=next(iter(matches[year].items()))
+        rows.append({'cells':[year,value+'%'],'citations':[citation]})
+    return validate_document_table({'type':'table','title':'CII reduction factors' if language=='en' else 'CII 감축계수',
+        'columns':['Year','Reduction factor'] if language=='en' else ['연도','감축계수'],'rows':rows},evidence)
 
 
 def excerpt_table(evidence: list[dict], language: str) -> dict | None:

@@ -167,6 +167,20 @@ def test_chained_changes_retain_last_applied_values(conversation):
     assert db.calculations[-1][1]['distance'] == 1000
 
 
+def test_explicit_halving_reuses_only_the_last_confirmed_values(conversation):
+    db, plans, ask = conversation
+    first=ask(INITIAL)
+    plans['DWT가 무슨 뜻이야?']=[]
+    unrelated=ask('DWT가 무슨 뜻이야?',first)
+    fuel=ask('아까 계산 연료만 200t 바꾸면?',unrelated)
+    result=ask('이번엔 연료 유지하고 거리만 반으로 줄여봐.',fuel)
+    assert emission(result)['emission']==pytest.approx(622.8)
+    assert emission(result)['intensity']==pytest.approx(20.76)
+    assert result['calculationContext']['changedFields']==['distance']
+    assert db.calculations[-1][1]=={'fuel':200,'factor':3.114,'dwt':30000,'distance':1000}
+    assert db.plan_calls==[INITIAL,'DWT가 무슨 뜻이야?']
+
+
 @pytest.mark.parametrize('question, field, value, co2, intensity', [
     ('배출계수만 3.2로 바꾸면?', 'factor', 3.2, 320, 320 / 60),
     ('배출계수만 3.2tCO2/t로 바꾸면?', 'factor', 3.2, 320, 320 / 60),

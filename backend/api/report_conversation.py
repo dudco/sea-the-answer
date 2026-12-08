@@ -499,6 +499,16 @@ def proposal(ctx,q,prior,requested,year,settings):
     contextual=bool(prior and matches(REUSE+r'|한\s*(?:장|부)|작성해|인계용|turn .{0,20} into|write it up',q))
     if not (requested or report_words or existing or contextual):
         return None,None
+    if requested and not prior and matches(r'이전\s*답변|앞선\s*답변|previous\s+(?:answer|response)',q):
+        return {'task':'clarification','status':'needs_input','notice':
+                ('초안에 사용할 이전 답변을 이 대화에서 찾지 못했습니다. 사용할 운항 기록이나 근거 문서를 알려 주세요.'
+                 if not matches(r'\b(?:previous answer|previous response)\b',q) else
+                 'No prior answer is available in this conversation. Specify the operation records or source document for the draft.')},'rules'
+    if requested and not existing and matches(
+        r'^\s*보고서(?:를)?\s*(?:하나\s*)?(?:만들어|작성해|생성해)\s*(?:줘|주세요)?[.!?\s]*$',q
+    ):
+        return {'task':'clarification','status':'needs_input','notice':
+                '어떤 보고서 양식을 쓸까요? 예를 들어 일일 운항 보고서라면 선박과 사용할 날짜 또는 운항 기록을 알려 주세요.'},'rules'
     if not existing and (prior.get('reportDraft') or prior.get('reportContext')) and not requested:
         return None,None
     if (existing and prior is not previous and matches(r'돌아가|다시\s*열어|reopen|go back',q)
