@@ -2,7 +2,7 @@
 
 ## LLM 도구 선택 (2026-11-12 초안)
 
-`/api/ask`의 자동 질문은 `question_router.answer()`에서 문서 검색(`DocumentStore.search`)과 도구 선택 모델 호출(`tool_planner.plan`)을 병렬로 실행한다. 하이브리드 검색 안에서도 OpenSearch 어휘 검색과 E5·Chroma 벡터 검색을 동시에 실행하고 결과를 RRF로 합친다(`rag_search.search`). 도구 정의·인자 스키마는 `tools/registry.py`와 `tools/schemas.py` 한곳에 있고, `tools/execution.py`가 모델이 낸 선박·문서·항구 표기와 기간 표현을 등록 목록·열람 권한·`question_intent.date_slots`로 바꾼 뒤 기존 실행기(`question_workflows.execute`, `navigation_query.try_answer(planned=…)`, `dataset_status.answer(scope_text=…)`, `ToolStore`)를 호출한다. 데이터 도구가 없으면 같은 검색 결과로 문서 답변을 만든다. 실행한 도구는 응답 `routing.toolCalls`에 남는다. 기존 규칙 우선 경로는 `legacy_answer()`로 남아 `HAEDAP_QUESTION_ROUTER=legacy`일 때만 쓴다. 계약은 [통합 답변 명세](specs/integrated-answer.md), 결정은 [ADR 0024](adr/0024-llm-tool-selection.md).
+`/api/ask`의 자동 질문은 `question_router.answer()`에서 문서 검색(`DocumentStore.search`)과 도구 선택 모델 호출(`tool_planner.plan`)을 병렬로 실행한다. 하이브리드 검색 안에서도 OpenSearch 어휘 검색과 E5·Chroma 벡터 검색을 동시에 실행하고 결과를 RRF로 합친다(`rag_search.search`). 도구 정의·인자 스키마는 `tools/registry.py`와 `tools/schemas.py` 한곳에 있고, `tools/execution.py`가 모델이 낸 선박·문서·항구 표기와 기간 표현을 등록 목록·열람 권한·`question_intent.date_slots`로 바꾼 뒤 기존 실행기(`question_workflows.execute`, `navigation_query.try_answer(planned=…)`, `dataset_status.answer(scope_text=…)`, `ToolStore`)를 호출한다. 데이터 도구가 없으면 같은 검색 결과로 문서 답변을 만든다. 실행한 도구는 응답 `routing.toolCalls`에 남는다. 데이터 도구 실행은 DB SAVEPOINT(`Database.savepoint()`) 안에서 하며, 4xx `ApiError`(권한·버전 충돌 등)는 그대로 전파하고 그 밖의 예외는 그 도구의 쓰기만 되돌린 뒤 `status="tool_failed"` 답변으로 저장한다(오류 코드만 응답, 감사 로그 `error`/`도구 실행 실패`와 서버 로그에 기록). 평가용으로 이 실패를 재현하는 장애 스위치(`api/fault_injection.py`)는 `HAEDAP_ENV=test`에서만 읽는다. 기존 규칙 우선 경로는 `legacy_answer()`로 남아 `HAEDAP_QUESTION_ROUTER=legacy`일 때만 쓴다. 계약은 [통합 답변 명세](specs/integrated-answer.md), 결정은 [ADR 0024](adr/0024-llm-tool-selection.md).
 
 ```mermaid
 flowchart LR
@@ -29,7 +29,8 @@ flowchart LR
 | `tools/basic.py` | 기존 배출량·항해시간 입력 검증과 계산. DB 저장 없음 |
 | `tools/query.py`, `reference_intensity.py`, `navigation_*.py` 등 | 기존 해사 DB·참조 자료 조회와 계산 |
 | `api/store/tools.py`, `api/routes/` | 계산 실행 기록, HTTP 인증·권한·감사 경계와 기존 응답 |
-| `api/tool_planner.py`, `api/llm.py`, `api/question_router.py` | 모델 호출·출력 검증·질문 오케스트레이션 |
+| `api/tool_planner.py`, `api/llm.py`, `api/question_router.py` | 모델 호출·출력 검증·질문 오케스트레이션, 도구 실행 실패의 `tool_failed` 답변 변환 |
+| `api/fault_injection.py` | 테스트 전용 장애 스위치(`HAEDAP_ENV=test`에서만 `HAEDAP_FAULT_INJECTION` 읽음), 시작 시 경고 로그 |
 
 기존 API/화면의 서로 다른 응답을 강제로 하나로 바꾸지 않는다. 내부 입력·목록·변환 정의만 통합하고 공개 HTTP 계약은 보존한다. `tools/execution.py`와 `tools/workflows.py`는 앱 실행 어댑터라 `api`의 검증·조회 인터페이스를 이용하지만 FastAPI 앱을 import하지 않는다. `tools/registry.py`와 `schemas.py`는 이 어댑터나 API를 import하지 않아 모델 정의 조회가 DB·앱 초기화를 유발하지 않는다. 신규 Tool의 모델 노출 여부와 서버 전용 Bearer 경계는 별도로 유지한다.
 
@@ -208,7 +209,7 @@ sequenceDiagram
 
 | 경로 | 책임 |
 |---|---|
-| `api/main.py` | FastAPI 앱 생성, lifespan(자동 백업 루프), 해사 데이터 라우터 마운트, 오류 응답 형식 |
+| `api/main.py` | FastAPI 앱 생성, lifespan(자동 백업 루프, 장애 스위치 경고 로그), 해사 데이터 라우터 마운트, 오류 응답 형식 |
 | `api/web/handler.py` | `/api/{path}` 진입점: 요청 슬롯, Content-Type·본문 크기, DB 세션, 인증·CSRF 후 `routes.dispatch` |
 | `api/web/security.py` | Host·Origin 검사, 기존 게스트 식별자, 개인 계정 세션(메모리), CSRF 토큰, 로그인 시도 기록 |
 | `api/web/concurrency.py` | 동시 요청 4개 제한, 복구 단독 실행(프로세스 카운터 + PostgreSQL advisory lock) |

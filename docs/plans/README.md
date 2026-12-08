@@ -83,3 +83,5 @@
 - [OpenSearch 전환](2026-11-11-opensearch-retrieval.md) — 완료
 
 - [질문 분석을 LLM 도구 선택으로 전환](2026-11-12-llm-tool-selection.md) — 초안
+
+- [최종 평가 대비 기능 추가 3건](2026-12-08-acceptance-features.md) — 진행 중

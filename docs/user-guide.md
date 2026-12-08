@@ -324,6 +324,7 @@ docker compose up --build -d
 | PDF 추출 실패 | 암호·손상·스캔 여부 확인. 텍스트 PDF 또는 페이지별 본문 입력 |
 | 보고서 수정 불가 | 검토 중/승인 완료 상태는 복사 후 새 초안으로 작성 |
 | 검토 대기 상태 | 관리자 계정으로 관리 → 승인에서 처리 |
+| 답변에 "도구 실행 실패"와 오류 코드가 표시됨 | 계산·조회 도구가 실행 중 실패해 결과를 만들지 않은 상태(`tool_failed`). 잠시 후 다시 질문하고, 반복되면 관리자가 `docker compose logs backend`에서 `tool_execution_failed`와 관리 → 시스템 로그의 "도구 실행 실패"를 확인. 오류 코드가 `FAULT_INJECTED_TOOL_EXECUTION`이면 테스트용 장애 스위치가 켜진 것이므로 `.env`의 `HAEDAP_ENV`·`HAEDAP_FAULT_INJECTION`을 비우고 `docker compose up -d backend` |
 
 ## 10. 해사 데이터 Tool (선택)
 
