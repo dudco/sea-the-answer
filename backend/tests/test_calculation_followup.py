@@ -316,3 +316,37 @@ def test_explicit_new_question_boundary_stops_old_calculation_lookup(conversatio
     answer = ask('아까 그 계산에서 연료만 200t로 바꾸면?', reset)
     assert answer['status'] != 'completed'
     assert len(db.calculations) == 1 and not answer.get('toolRuns')
+
+
+def test_resume_after_document_list_does_not_ask_which_report(conversation, monkeypatch):
+    db, _, ask = conversation
+    monkeypatch.setattr(db, 'document_titles', lambda user: [], raising=False)
+    first = ask(INITIAL)
+    second = ask('연료만 200t로 바꾸면?', first)
+    listing = ask('등록된 문서 목록을 보여줘', second)
+    assert listing['routing']['route'] == 'workspace_catalog'
+
+    def unexpected_report(*args):
+        pytest.fail('An explicit calculator edit must bypass the report planner')
+
+    monkeypatch.setattr(router.report_conversation.report_plan, 'interpret', unexpected_report)
+    result = ask('아까 그 계산에서 거리만 1000nm로 바꾸면?', listing)
+    assert emission(result)['emission'] == pytest.approx(622.8)
+    assert emission(result)['intensity'] == pytest.approx(20.76)
+    assert result['calculationContext']['sourceQueryId'] == second['id']
+    assert result['calculationContext']['changedFields'] == ['distance']
+    assert db.plan_calls == [INITIAL]
+
+
+@pytest.mark.parametrize('question', [
+    '그 계산에서 거리만 1000nm로 바꿔서 보고서 만들어줘',
+    '그 계산에서 거리만 1000nm로 바꿔서 한 장 작성해 줘',
+])
+def test_explicit_writing_request_can_still_reuse_calculation(conversation, monkeypatch, question):
+    db, _, ask = conversation
+    first = ask(INITIAL)
+    monkeypatch.setattr(router.report_conversation.report_plan, 'interpret', lambda *args: {'action': 'clarify'})
+    result = ask(question, first)
+    assert result['routing']['method'] == 'report_model'
+    assert result['status'] == 'needs_input'
+    assert len(db.calculations) == 1
