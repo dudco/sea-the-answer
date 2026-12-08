@@ -158,4 +158,6 @@
 - [ADR 0023](adr/0023-opensearch-lexical-index.md) — 채택
 
 - [질문 분석을 LLM 도구 선택으로 전환 계획](plans/2026-11-12-llm-tool-selection.md) — 초안
+
+- [최종 평가 대비 기능 추가 3건](plans/2026-12-08-acceptance-features.md) — 진행 중
 - [ADR 0024 LLM 도구 선택과 서버 검증](adr/0024-llm-tool-selection.md) — 제안
