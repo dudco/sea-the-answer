@@ -172,6 +172,40 @@ def test_http_200_is_failed_for_wrong_arithmetic_or_missing_provenance(verifier,
     assert cases(report)['separate_conversation']['outcome'] == 'passed'
 
 
+@pytest.mark.parametrize('failed_case', ['fuel_change', 'unrelated', 'separate_conversation'])
+def test_tool_failure_is_not_reported_as_a_context_or_catalog_error(verifier, failed_case):
+    def mutate(case, body):
+        if case == failed_case:
+            body.pop('calculationContext', None)
+            body.pop('catalog', None)
+            body.update(status='tool_failed', task='tool', toolRuns=[], warnings=['TOOL_EXECUTION_FAILED'],
+                        toolFailure={'tool': 'calculate_emissions', 'errorCode': 'TOOL_INTERNAL_ERROR'})
+
+    rows = cases(run(verifier, DemoServer(mutate)))
+    failed = rows[failed_case]
+    assert failed['http_status'] == 200 and failed['outcome'] == 'failed'
+    assert failed['observed'] == {'status': 'tool_failed', 'errorCode': 'TOOL_INTERNAL_ERROR'}
+    assert failed['errors'] == ['TOOL_EXECUTION_FAILED']
+    if failed_case == 'separate_conversation':
+        assert rows['return_to_first']['outcome'] == 'passed'
+    else:
+        assert rows['resume']['outcome'] == 'blocked'
+        assert rows['separate_conversation']['outcome'] == 'passed'
+
+
+@pytest.mark.parametrize('failure', [None, 'invalid', {'errorCode': [TOKEN]}, {'errorCode': PASSWORD}])
+def test_unrecognized_tool_failure_details_are_not_exported(verifier, failure):
+    def mutate(case, body):
+        if case == 'initial':
+            body.update(status='tool_failed', toolFailure=failure, notice=PASSWORD)
+
+    report = run(verifier, DemoServer(mutate))
+    row = cases(report)['initial']
+    assert row['observed'] == {'status': 'tool_failed'}
+    assert row['errors'] == ['TOOL_EXECUTION_FAILED']
+    assert PASSWORD not in json.dumps(report) and TOKEN not in json.dumps(report)
+
+
 def test_new_conversation_must_not_inherit_even_if_http_200_returns_correct_numbers(verifier):
     def mutate(case, body):
         if case == 'separate_conversation':
