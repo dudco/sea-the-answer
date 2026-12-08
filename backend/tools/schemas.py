@@ -68,6 +68,12 @@ class MrvArgs(Args):
         description='previous가 참고값 동의를 물었고(missing에 reference_ack) 사용자가 동의하는 답을 했을 때만 true. 그 밖에는 생략.')
 
 
+class CiiReferenceArgs(Args):
+    ship_mentions: list[Mention] = Field(default_factory=list, max_length=2,
+        description='질문에 적힌 선박 이름이나 IMO 표기 그대로, 최대 2개.')
+    period_text: PeriodText = Field(default='', description='질문에 적힌 기간 표현 그대로(예: 지난달, 2026년 11월). 계산하지 않는다.')
+
+
 class CombinedArgs(Args):
     ship_mentions: list[Mention] = Field(default_factory=list, max_length=2,
         description='질문에 적힌 선박 이름이나 IMO 표기 그대로, 최대 2개.')

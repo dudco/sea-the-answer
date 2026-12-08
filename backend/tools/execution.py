@@ -19,7 +19,7 @@ from .registry import http_payload
 from api.ship_identity import resolve_ship_name
 from api.ship_context import calendar_defaults, previous_answer, previous_position
 from .position_records import select_record, as_of, end_of_day
-from . import vessel_list
+from . import vessel_list, cii_reference
 
 CLARIFY = {'task': '확인할 작업', 'ships': '선박', 'periods': '기간', 'years': '보고 연도', 'documents': '문서', 'ports': '항구'}
 DECLINE = {
@@ -141,7 +141,8 @@ def workflow(ctx, action, args, period=None):
     earlier = prior[1] if prior and prior[1].action == action else None
     try:
         if action == 'selected_document':
-            documents = ctx.db.documents(ctx.user)
+            # Current revisions only: retired and earlier revisions are never a document scope.
+            documents = [d for d in ctx.db.documents(ctx.user) if d.get('active', True)]
             ids = []
             for mention in args.document_mentions:
                 found = [d['id'] for d in documents if compact(d['title']) == compact(mention)]
@@ -293,6 +294,86 @@ def port_comparison(ctx, args):
                                                     'conditions': conditions})
 
 
+def answer_language(ctx):
+    language = ctx.body.get('language', 'auto')
+    if language == 'auto':
+        return 'ko' if re.search(r'[가-힣]', ctx.body['question']) else 'en'
+    return language
+
+
+def cii_notice(runs, en):
+    lines = []
+    for run in runs:
+        name = (run.get('ship') or {}).get('name') or ''
+        if run['status'] == 'completed':
+            met = run['compliance'] == 'met'
+            if en:
+                lines.append(f"{name}: reference rating {run['rating']} ({'meets' if met else 'does not meet'} the required CII), "
+                             f"attained {run['attainedCii']['display']} / required {run['requiredCii']['display']} gCO2/(dwt·nm).")
+            else:
+                lines.append(f"{name}: 참고 등급 {run['rating']} (요구 CII {'부합' if met else '미달'}), "
+                             f"달성 {run['attainedCii']['display']} / 요구 {run['requiredCii']['display']} gCO2/(dwt·nm).")
+        else:
+            lines.append(f"{name}: {'not assessed' if en else '산정하지 않음'} — {run['reasonTextEn' if en else 'reasonText']}")
+    period = runs[0]['period']
+    tail = (f"{period['from']}~{period['to']} {cii_reference.LABEL_EN}. G5 correction factors and voyage exclusions are not applied."
+            if en else f"{period['from']}~{period['to']} {cii_reference.LABEL}. G5 보정계수·항차 제외는 반영하지 않았습니다.")
+    return ' '.join(lines + [tail])
+
+
+def cii_reference_rating(ctx, args, period=None):
+    """Period reference CII rating (ADR 0026): registered ships, one period within one year, server arithmetic."""
+    name = cii_reference.NAME
+    q = ctx.body['question']
+    current = ctx.db.ships()
+
+    def ask(missing, notice):
+        return save(ctx, {'task': 'clarification', 'status': 'needs_input', 'notice': notice,
+                          'warnings': ['QUESTION_SCOPE_REQUIRED'],
+                          'continuation': continuation_request(ctx, name, missing)})
+    try:
+        names = [resolve_ship(m, q, current) for m in args.ship_mentions]
+        ships = flow.explicit_ships(q, current)
+        if not ships and names:
+            ships = flow.explicit_ships(' '.join(names), current, names)
+    except ValueError as exc:
+        return ask(['ships'], str(exc)[:300])
+    if not ships:
+        selected = (ctx.body.get('context') or {}).get('ship')
+        ships = [s for s in current if selected and s['id'] == selected]
+    text = (args.period_text if period is None else period).strip()
+    if not ships:
+        return ask(['ships'] + ([] if text else ['periods']),
+                   'CII 참고 등급을 계산할 등록 선박 이름' + ('과 기간' if not text else '') + '을 알려 주세요.')
+    if not text:
+        return ask(['periods'], 'CII 참고 등급을 계산할 기간을 알려 주세요. 예: 2026년 11월')
+    try:
+        years, periods = intent.date_slots(text, today=intent.local_today())
+    except (ValueError, ValidationError):
+        return ask(['periods'], '기간의 연도·월·일을 확인해 주세요.')
+    if not periods and len(years) == 1:
+        periods = [intent.Period(start=f'{years[0]}-01-01', end=f'{years[0]}-12-31')]
+    if len(periods) != 1:
+        return ask(['periods'], 'CII 참고 등급은 기간 하나로 계산합니다. 한 해 안의 기간 하나를 알려 주세요.')
+    span = periods[0]
+    runs = []
+    for ship in ships:
+        summary = ctx.db.operation_summary({'ship': ship['id'], 'from': span.start, 'to': span.end})
+        vessel = {**summary['ship'], 'id': ship['id']}
+        output = cii_reference.assess(vessel, span.start, span.end, summary['rows'])
+        payload = {'ship': ship['id'], 'shipVersion': vessel.get('version'), 'from': span.start, 'to': span.end,
+                   'records': [{'id': r.get('id'), 'version': r.get('version')} for r in summary['rows']]}
+        run = ctx.db.record_tool_run(name, payload, output)
+        run['reportText'] = calculation_excerpt(run)
+        runs.append(run)
+    done = [r for r in runs if r['status'] == 'completed']
+    status = 'completed' if len(done) == len(runs) else 'partial' if done else 'insufficient_evidence'
+    warnings = list(dict.fromkeys([w for r in runs for w in r['warnings']] +
+                                  [r['reason'] for r in runs if r['status'] == 'blocked']))
+    return save(ctx, {'status': status, 'toolRuns': runs, 'warnings': warnings,
+                      'notice': cii_notice(runs, answer_language(ctx) == 'en')})
+
+
 def run(ctx, call, period=None):
     name, args = call.tool.name, call.args
     if name=='summarize_operations' and args.rank_by:
@@ -329,6 +410,8 @@ def run(ctx, call, period=None):
         return last_position(ctx, args)
     if name == 'compare_port_conditions':
         return port_comparison(ctx, args)
+    if name == cii_reference.NAME:
+        return cii_reference_rating(ctx, args, period)
     if name == 'calculate_emissions':
         inputs = http_payload(call)
         result = {**ctx.db.calculate_emissions(inputs), 'inputs':inputs}

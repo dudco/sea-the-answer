@@ -30,6 +30,9 @@ class Workspace(AnswerStore):
             self.clock["now"] += self.retrieval
         return self.evidence
 
+    def retired_candidates(self, _user):
+        return []
+
     def operation_summary(self, _context):
         if self.clock is not None:
             self.clock["now"] += self.preceding

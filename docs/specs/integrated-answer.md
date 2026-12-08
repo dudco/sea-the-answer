@@ -4,6 +4,81 @@
 - 최종 확인: 2026-11-10 (대화형 조건·AIS 현황·질문 표현 보완, 실제 로컬 Qwen 연결·제한된 생성 확인; 전반적 생성 품질은 미달, 검증 기록 참조)
 - 관련: [`api.md`](api.md), [`../architecture.md`](../architecture.md#23-통합-질문-post-apiask), [`../plans/2026-10-08-team-module-integration.md`](../plans/2026-10-08-team-module-integration.md)
 
+## 도구 실행 실패와 테스트용 장애 주입 (2026-12-08)
+
+[계획 P4](../plans/2026-12-08-acceptance-features.md)·최종 평가 RELI-02의 계약이다. 모델 도구 선택 경로(위 "LLM 도구 선택" 절 5단계)에서 데이터 도구 하나를 실행하다 예외가 나면 서버 오류(500) 대신 저장된 실패 답변을 반환한다.
+
+**처리 범위.** `question_router.answer()`의 `tools.execution.run()` 호출(이전 계산 조건을 이어 쓰는 `calculation_followup` 경로 포함)을 감싼다. 도구 실행은 DB SAVEPOINT 안에서 실행하므로 실패하면 그 도구가 쓴 행만 되돌리고, 같은 요청 트랜잭션으로 실패 답변을 저장한다.
+
+| 도구 실행 중 예외 | 결과 |
+|---|---|
+| `ApiError` 4xx (권한 403, 버전·매핑 충돌 409, 입력 400 등) | 의도된 응답이므로 기존처럼 그 상태 코드로 전파 |
+| `ApiError` 5xx (예: `DATA_SOURCE_UNAVAILABLE`) | 실패 답변, 오류 코드 = 해당 `code` |
+| 테스트용 장애 주입 | 실패 답변, 오류 코드 = `FAULT_INJECTED_TOOL_EXECUTION` |
+| psycopg 오류 | 실패 답변, 오류 코드 = `DATA_SOURCE_UNAVAILABLE` |
+| 등록되지 않은 도구(`ArgumentError`) | 실패 답변, 오류 코드 = 그 코드(예: `MODEL_UNKNOWN_TOOL`) |
+| 그 밖의 예상치 못한 예외 | 실패 답변, 오류 코드 = `TOOL_INTERNAL_ERROR` |
+
+DB 연결 자체가 끊겨 SAVEPOINT 되돌리기나 실패 답변 저장도 할 수 없으면 요청 전체가 기존 `503 DATA_SOURCE_UNAVAILABLE`로 끝난다(이 기능 범위 밖). 문서 답변 생성·모델 도구 선택·규칙 경로(`HAEDAP_QUESTION_ROUTER=legacy`)의 예외 처리는 바꾸지 않았다.
+
+**실패 답변.** `queries`·`query_owner`에 저장되어 이력·대화에 이어진다(`conversationId` 연결은 다른 답변과 같다).
+
+```json
+{
+  "id": "…", "task": "tool", "generation": "tool", "status": "tool_failed",
+  "notice": "요청한 계산·조회 도구를 실행하지 못해 결과를 만들지 않았습니다. 잠시 후 다시 시도하거나 관리자에게 문의해 주세요. (오류 코드: FAULT_INJECTED_TOOL_EXECUTION)",
+  "warnings": ["TOOL_EXECUTION_FAILED"],
+  "toolFailure": {"tool": "calculate_emissions", "errorCode": "FAULT_INJECTED_TOOL_EXECUTION"},
+  "statements": [], "evidence": [], "toolRuns": [], "reportSuggested": false,
+  "relatedEvidence": [{"id": "…", "document_id": "…", "title": "…"}],
+  "routing": {"method": "model_tools", "searchMs": 12.3, "planMs": 850.1, "toolCalls": [
+    {"name": "search_documents", "arguments": {"filter": "all"}, "status": "completed", "resultCount": 5, "durationMs": 12.3},
+    {"name": "calculate_emissions", "arguments": {"fuel_t": 5, "factor": 3.114, "dwt": 1000, "distance_nm": 500},
+     "status": "failed", "errorCode": "FAULT_INJECTED_TOOL_EXECUTION", "durationMs": 0.4}]}
+}
+```
+
+- 상태 값 `tool_failed`, 경고 코드 `TOOL_EXECUTION_FAILED`를 추가한다. 영어 질문(`language` 해석이 `en`)이면 안내 문구도 영어다.
+- 수치·`toolRuns`·`operations`·`workflow`·`dataStatus` 등 도구 결과 필드를 만들지 않는다. 검색 근거는 다른 데이터 도구 답변처럼 `relatedEvidence`로 붙을 수 있다.
+- `toolFailure`는 `{tool, errorCode}`만 담는다. 사용자 응답에는 오류 코드만 쓰고 예외 메시지·내부 주소·비밀값을 넣지 않는다.
+- `routing.toolCalls`의 해당 항목은 `status: "failed"`, `errorCode`, `durationMs`를 가진다.
+- 감사 로그: 기존 질의 기록(`query`/`질의`)에 더해 `category="error"`, `action="도구 실행 실패"`, `target=질의 ID`, `detail={tool, errorCode, queryId}`를 남긴다. 서버 로그(`api.question_router`)에는 `tool_execution_failed tool=… code=…`를 남기며, 예상치 못한 예외는 추적 정보(traceback)를 함께 남긴다.
+- 화면은 `status === "tool_failed"`이면 "도구 실행 실패" 배지와 경고 안내를 표시하고 계산 카드를 그리지 않는다(`frontend/src/lib/tool-failure.js`).
+
+**테스트용 장애 주입.** `backend/api/fault_injection.py`.
+
+| 환경 변수 | 값 | 설명 |
+|---|---|---|
+| `HAEDAP_ENV` | `test`일 때만 스위치를 읽음 | 정확히 소문자 `test`. 빈 값·`production`·`TEST` 등은 모두 비활성 |
+| `HAEDAP_FAULT_INJECTION` | 쉼표 구분 지점 목록. 현재 `tool_execution` 하나 | `tool_execution`: 데이터 도구(`kind="data"`) 실행 직전에 `FAULT_INJECTED_TOOL_EXECUTION`으로 실패. 제어 도구(`request_clarification`·`decline_request`)와 문서 답변은 영향 없음 |
+
+- 환경 변수는 호출할 때마다 읽는다(테스트에서 바꿀 수 있음).
+- 운영 비활성 보장: `HAEDAP_ENV`가 `test`가 아니면 `HAEDAP_FAULT_INJECTION`을 무시하고, 앱 시작 시 "ignored" 경고 로그를 남긴다. `test`에서 켜지면 시작 시 "TEST FAULT INJECTION ENABLED" 경고를, 알 수 없는 지점 이름은 별도 경고를 남긴다. `compose.yaml`·`.env.example`의 기본값은 둘 다 빈 값이다.
+- 확인 방법: 서버 `.env`에 `HAEDAP_ENV=test`, `HAEDAP_FAULT_INJECTION=tool_execution`을 넣고 `docker compose up -d --force-recreate backend`로 다시 만든 뒤, 통합 질문에서 계산 질문(예: "연료 5톤, 배출계수 3.114, DWT 1000, 거리 500해리로 배출량 계산해줘")을 한다. 확인이 끝나면 두 값을 비우고 다시 만든다.
+- 회귀 테스트: `backend/tests/test_tool_failure.py`.
+## 폐기 문서 안내 (2026-12-08)
+
+최종 평가 FUNC-06용 계약이다([계획 P5](../plans/2026-12-08-acceptance-features.md)). 폐기(`document_meta.body.status="retired"`) 문서는 검색 후보와 두 색인(OpenSearch·Chroma)에서 빠진 상태를 유지하고, **답변 근거(`evidence`·`statements`·`relatedEvidence`)로 절대 쓰지 않는다**. 대신 사용자가 그 문서를 찾고 있다는 신호가 있으면 문서 이름만 안내한다.
+
+**경우 A — 질문에서 폐기 문서를 지정.** 질문에 열람 가능한 폐기 문서(현재 개정이 `retired`)의 제목·별칭(`question_requests.document_matches`의 규칙) 또는 MEPC 결의 번호(`MEPC.338(76)`, `MEPC 338 (76)`처럼 공백·점을 무시하고 비교)가 있으면 그 문서를 범위로 쓰지 않는다. 사용 중 문서만 지정되지 않았으면 일반 검색 경로로 답하고, 사용 중 문서와 함께 지정되었으면 사용 중 문서만 범위로 쓴다. 같은 위치에서 사용 중 문서가 일치하거나 사용 중 문서 제목에 같은 결의 번호가 있으면, 또는 `제외`·`빼고`·`말고`로 뺀 문서이면 안내하지 않는다. 모델이 `ask_selected_documents`로 폐기 문서 제목을 고르면 그 표기를 범위에서 빼고(`routing.retiredMentionsSkipped`), 남은 문서가 없으면 일반 검색 근거로 문서 답변을 만든다(`routing.requested=["ask_selected_documents"]`). 안내: "질문에서 지정한 문서 「X」(버전, 발행일)는 폐기 상태라 근거로 사용하지 않았습니다." 답변 문장이 있으면 "현재 사용 중인 문서를 기준으로 답했습니다."를 덧붙인다. 도구 선택 경로(`HAEDAP_QUESTION_ROUTER=model`, 기본값)의 모든 응답에 적용하며 규칙 경로(`legacy`)에는 경우 B만 적용된다.
+
+**경우 B — 사용 중 문서에 근거 없음.** `AnswerStore.answer`가 문서 검색 결과 없이 `insufficient_evidence`가 되면(`task=operations` 제외) 같은 사용자가 열람 가능한 폐기 문서의 청크를 DB에서 직접 읽는다(`DocumentStore.retired_candidates`, 현재 개정·`pending_index=false`·열람 범위 SQL 필터 후 다시 검사, 최대 2,000청크, 문서 ID·청크 순서). 질문 토큰은 MEPC 결의 번호, 2자 이상 한글 단어(끝 조사·`이야` 제거), 영문으로 시작하는 2자 이상 단어(`G1`·`CO2` 포함), 숫자이며 `rag_vocabulary.STOPWORDS`와 흔한 질문 표현(`알려줘`, `내용`, `문서` 등)을 뺀다. 각 청크의 문서 제목·절 제목·본문에 나타나는 **고유 질문 토큰이 2개 이상이고 질문 토큰의 40% 이상**이면 일치로 보고, 문서별 최고 점수 순으로 최대 3개를 고른다. 안내: "폐기된 문서 「X」(버전, 발행일)에 관련 내용이 있습니다. 폐기 문서는 답변 근거로 쓰지 않으니, 현재 기준은 담당자에게 확인해 주세요."를 기존 근거 부족 안내 뒤에 붙인다. 일치가 없으면 기존 응답과 같다. 경우 A로 이미 안내한 문서는 다시 넣지 않는다. 선택 문서 워크플로의 근거 부족(`선택 문서 안에서 답변 근거를 찾지 못했습니다.`)에는 적용하지 않는다.
+
+**응답 필드.** 안내가 있을 때만 다음을 추가한다(없으면 생략).
+
+```json
+{"retiredMatches": [{"document_id": "mepc-338-76-r1", "title": "MEPC.338(76) …", "version": "v1",
+                     "issuedAt": "2021-06-17", "reason": "mentioned"}],
+ "warnings": ["RETIRED_DOCUMENT_MATCH"],
+ "notice": "… 질문에서 지정한 문서 「MEPC.338(76) …」(v1, 2021-06-17)는 폐기 상태라 근거로 사용하지 않았습니다. 현재 사용 중인 문서를 기준으로 답했습니다."}
+```
+
+`reason`은 `mentioned`(경우 A) 또는 `keyword`(경우 B), `issuedAt`은 메타에 값이 있을 때만 넣는다. 청크 본문·점수는 응답에 넣지 않는다. 화면은 `retiredMatches`로 문서명·버전·발행일과 `폐기` 배지를 안내 상자로 표시한다.
+
+**권한.** 후보는 항상 요청자의 열람 범위로 거른다(경우 A는 `documents(user)`, 경우 B는 역할별 `scope` SQL 조건과 `role_can_read_scope` 재검사). 삭제(`deleted`) 문서와 이전 개정은 대상이 아니다. `POST /api/ask` 응답 직전, 이력·대화 재조회(`can_read_answer`)에서 `retiredMatches`의 문서도 `evidence`와 같이 다시 검사하며, 열람 권한을 잃었거나 삭제된 문서가 있으면 그 답변을 `answer:null`로 숨긴다. 열람 범위 변경 영향 건수(`access-impact`)에도 포함한다.
+
+**한계.** 키워드 겹침은 형태소 분석·동의어·벡터 유사도를 쓰지 않으므로 표현이 다른 질문은 놓치고, 흔한 단어가 겹치면 관련 없는 폐기 문서를 안내할 수 있다. 폐기 문서가 많으면 청크 상한(문서 ID 순) 뒤의 문서는 경우 B에서 찾지 못한다. 안내는 "그 문서가 폐기되었다"는 사실만 전하며 폐기 문서 내용이 현재 기준과 같거나 다르다는 판단을 하지 않는다.
+
 ## 통합 질문에서 보고서 준비 및 수정 (2026-12-01)
 
 보고서 생성 요청에는 편집기를 여는 제안을 반환한다. reportDraft의 kind, values, sources, shipId, recordIds, note, contextNote를 편집기와 미리보기가 공유한다. 선택 기록에 대한 순위·상한·조건이 있으면 baseRecordIds에 원래 선택을 보존한다. 중간 일자 제외는 excludedDates, 제목 지정은 title로 표현한다. language는 보고서 양식의 표시 언어다.
@@ -54,6 +129,7 @@
 | `get_last_recorded_position` | `ship_mentions` ≤1 | 선박 1척 대조(없으면 대화의 선박, 그래도 없으면 되묻기). 위치가 저장된 가장 최근 일별 기록을 고른다. 24:00 UTC 위치를 담는 가상 기록(`note`에 `UTC 일자`)은 그 UTC 날짜가 끝난 뒤에만 쓴다. `note`에 `예상 운항`·`입항 예정`이 있으면 `projected=true`, 안내 문구 앞에 `[예상 기록]`, `warnings`에 `PROJECTED_OPERATIONS`. 실시간 추적이 아님을 항상 밝힌다 | `OperationStore.recent_positions` → `task="position"`, `position` 필드 |
 | `calculate_mrv_reference` | `ship_mentions` ≤2, `period_text`(보고연도), `accept_reference`(bool) | 연도 ≤3, 총 조회 ≤4회. 질문의 IMO 번호로 실제 원자료를 직접 조회한다. 모델 인자 `accept_reference`는 직전 소유 답변이 동의를 물었을 때만 반영한다. | `question_workflows` |
 | `calculate_operations_and_mrv` | 위 두 도구의 인자 | 동일, 총 조회 ≤4회 | `question_workflows` |
+| `assess_cii_reference_rating` | `ship_mentions` ≤2, `period_text` ≤100자 | 선박 대조(없으면 화면 선택 선박, 그래도 없으면 되묻기), 기간은 `date_slots`로 해석해 **한 개**만 허용(연도만 있으면 그해 1월 1일~12월 31일). 선박·기간이 없으면 `continuation.tool`을 이 도구로 둔 되묻기. 벌크선만 계산하고 나머지는 사유 반환([ADR 0026](../adr/0026-period-cii-reference-rating.md)) | `OperationStore.operation_summary` → `tools.cii_reference.assess` → `ToolStore.record_tool_run` |
 | `compare_port_conditions` | `ship_mention`, `port_mentions` ≤5, `berth_mention`, `filters` ≤3(`dimension`: `length`·`beam`·`draught`, `op`: `>=`·`<=`·`>`·`<`·`=`, `value_m` 0 초과 ≤1000), `sort`(`dimension`, `direction`: `asc`·`desc`), `status_filter` | 항구 카탈로그 이름 대조, 실제 MRV 연결 선박만 | `navigation_query` |
 | `ask_selected_documents` | `document_mentions` ≤5 | 열람 가능한 문서 제목 대조 | `question_workflows` |
 | `calculate_emissions` | `fuel_t`, `factor`, `dwt`, `distance_nm` | 기존 수치 범위 | `ToolStore.calculate_emissions` |
@@ -156,16 +232,17 @@ MRV 참고 계산과 MRV·DWT 현황 조회는 질문에 명시한 IMO 7자리�
 | `question`, `language` | |
 | `task` | `documents` · `integrated` · `navigation` · `workflow` |
 | `generation` | `extractive` · `llm` · `tool` · `workflow` |
-| `status` | 기존 `evidence_found` · `insufficient_evidence` · `data_found`와 위 확장 상태 |
+| `status` | 기존 `evidence_found` · `insufficient_evidence` · `data_found`와 위 확장 상태. 도구 실행 실패는 `tool_failed`(위 "도구 실행 실패와 테스트용 장애 주입" 절) |
 | `workflow` | 자연어 업무 실행 시에만 위 검증 범위·되묻기·결과·비교 계약 |
 | `notice`, `warnings[]` | 안내 문구. 경고 코드: `MODEL_NOT_CONFIGURED`, `MODEL_FAILED_EXTRACTIVE_FALLBACK` |
 | `statements[]` | `{text, chunkId, quote}` — 각 문장은 근거 청크와 원문 인용을 가져야 함 |
 | `evidence[]` | `{id, document_id, title, version, reference, heading, text, page, meta, kind, url, …}` |
-| `toolRuns[]` | 계산 도구 결과 (`id, name, version, …`) |
+| `toolRuns[]` | 계산 도구 결과 (`id, name, version, …`). `assess_cii_reference_rating` 항목은 아래 CII 표시 계약의 기간 참고 등급 필드를 따른다 |
 | `operations` | 운항 분석 시 `{ship, from, to, rows, count, fuel, emission, distance, speed, intensity, sample, cii}` |
 | `operationNotice` | 운항 분석이 필요하지만 선박을 선택하지 않았을 때 |
 | `compliance` | `{status:"met"|"unmet"|"unknown", label, actual, limit, rule, reason}` |
 | `reportSuggested` | 보고서 작성 권유 여부 |
+| `retiredMatches[]` | 폐기 문서 안내 `{document_id, title, version, issuedAt?, reason}` (있을 때만, 근거 아님). 경고 `RETIRED_DOCUMENT_MATCH`. [폐기 문서 안내](#폐기-문서-안내-2026-12-08) |
 
 ### 인용 규칙 (LLM 모드)
 
@@ -181,6 +258,35 @@ MRV 참고 계산과 MRV·DWT 현황 조회는 질문에 명시한 IMO 7자리�
 ```
 
 현재 서버는 항상 `unavailable`을 반환합니다. **값이나 등급을 임의로 만들어 넣지 마세요.** 입력값·산식·선종·연도·검증된 기준을 전문 모듈에서 확보한 경우에만 `available`을 반환합니다.
+
+**기간 참고 CII 등급 (2026-12-08, [ADR 0026](../adr/0026-period-cii-reference-rating.md)).** 운항 요약(`operations.cii`)은 계속 `unavailable`이다. 사용자가 CII 등급·부합·기준 충족을 물으면 모델이 `assess_cii_reference_rating`을 고르고, 서버가 등록 IMO 지침(G1·G1 개정·G2·G3 개정·G4)의 값으로 계산한 **기간 참고 등급**을 별도 `toolRuns[]` 항목으로 반환한다. 공식 연간 CII가 아니며 G5 보정계수·항차 제외를 반영하지 않는다. 답변 `task`는 `tool`, `status`는 모든 선박 계산 시 `completed`, 일부만 계산 시 `partial`, 모두 막히면 `insufficient_evidence`다. `notice`에는 선박별 등급·부합 여부와 "기간 참고 등급 · 공식 연간 CII 아님"이, 답변 `warnings`에는 선박별 경고와 막힌 사유 코드의 합집합이 들어간다.
+
+선박마다 `toolRuns[]` 항목 하나(숫자는 모두 문자열 `{value, display}`; `value`는 전체 정밀도, `display`는 소수 4자리 반올림이며 입력값은 4자리 이내로 줄인 값):
+
+| 필드 | 설명 |
+|---|---|
+| `id`, `name`, `version` | `tool_runs` 행 ID, `assess_cii_reference_rating`, `CII-PERIOD-REFERENCE-1.0` |
+| `status`, `reason`, `reasonText`, `reasonTextEn` | `completed` 또는 `blocked`. `blocked`일 때 사유 코드: `UNSUPPORTED_SHIP_TYPE`(벌크선 아님), `DWT_MISSING`, `PERIOD_SPANS_YEARS`, `YEAR_NOT_IN_Z_TABLE`(2023~2030 밖), `NO_OPERATION_RECORDS`, `ZERO_DISTANCE`, `INVALID_RECORD`. 이때 `rating`·`compliance`·`attainedCii`는 `null`이고 기준선·경계는 없다 |
+| `label`, `labelEn`, `official` | "기간 참고 등급 · 공식 연간 CII 아님", 영문 문구, 항상 `false` |
+| `ship` | `{id, name, imo, type, sample}` |
+| `period` | `{from, to, year, days}` (`year`는 두 해에 걸치면 `null`) |
+| `inputs` | `recordCount`, `recordDays`, `missingDateCount`, `missingDates`(최대 31개), `fuel_t`, `co2_t`, `distance_nm`, `dwt`, `capacity`, `capacityCapped`, `sample` |
+| `parameters` | `{shipType: "Bulk carrier", a: "4745", c: "0.622", capacityCap: "279000", zPercent, dd: ["0.86","0.94","1.06","1.18"]}` |
+| `referenceCii`, `requiredCii`, `attainedCii` | 기준선, 요구 CII = (1 − Z/100) × 기준선, 달성 CII = CO₂ × 10⁶ ÷ (용량 × 거리). 단위 `unit` = `gCO2/(dwt·nm)` |
+| `boundaries` | `{superior, lower, upper, inferior}` = 요구 CII × dd |
+| `rating`, `compliance`, `ratingRule` | `A`~`E`; A~C `met`, D~E `unmet`; 경계값과 같으면 나쁜 쪽 등급(원문에 규정 없음, ADR 0026) |
+| `warnings`, `warningDetails` | `PERIOD_INTENSITY_NOT_ANNUAL_CII`(항상), `INCOMPLETE_REQUESTED_DATES`, `NO_CORRECTION_FACTORS`(계산 시), `SAMPLE_DATA`; `warningDetails`는 `{code, message}` |
+| `sources` | `[{reference, title, file, page, item}]` — 등록 문서 제목과 PDF 물리 페이지 |
+| `reportText` | 보고서 삽입 문구(`tools/report_calculations.calculation_excerpt`) |
+
+```json
+{"name": "assess_cii_reference_rating", "version": "CII-PERIOD-REFERENCE-1.0", "status": "completed",
+ "ship": {"name": "해답 1호", "type": "Bulk carrier"}, "period": {"from": "2026-11-01", "to": "2026-11-30", "year": 2026, "days": 30},
+ "attainedCii": {"value": "3.33185185…", "display": "3.3319"}, "requiredCii": {"value": "3.73721894…", "display": "3.7372"},
+ "boundaries": {"superior": {"display": "3.2140"}, "lower": {"display": "3.5130"}, "upper": {"display": "3.9615"}, "inferior": {"display": "4.4099"}},
+ "rating": "B", "compliance": "met", "label": "기간 참고 등급 · 공식 연간 CII 아님",
+ "warnings": ["PERIOD_INTENSITY_NOT_ANNUAL_CII", "NO_CORRECTION_FACTORS", "SAMPLE_DATA"]}
+```
 
 ## 4. 기준 비교 (`criterion`)
 

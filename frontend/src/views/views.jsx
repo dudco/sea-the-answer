@@ -14,7 +14,10 @@ import NavigationAnswer from '../components/navigation-answer';
 import QuestionWorkflow from '../components/question-workflow';
 import DatasetStatus from '../components/dataset-status';
 import VesselList from '../components/vessel-list';
+import CiiReferenceRating from '../components/cii-reference-rating';
+import RetiredMatches from '../components/retired-matches';
 import {generationFailureMessage} from '../lib/generation-failure';
+import {displayToolRuns, isToolFailure, toolFailureNotice} from '../lib/tool-failure';
 import { DocumentExtraction, PendingPdfDocuments } from '../components/document-extractions';
 import { filterDocumentList } from '../lib/document-list';
 export function createMainViews(model, views) {
@@ -101,6 +104,8 @@ export function createMainViews(model, views) {
       toolCalls = Array.isArray(a.routing?.toolCalls) ? a.routing.toolCalls : [],
       related = Array.isArray(a.relatedEvidence) ? a.relatedEvidence : [],
       relatedSources = [...new Set(related.map((e) => e.document_id))],
+      // A failed calculation/lookup tool (status tool_failed) answers with a warning, never numbers.
+      toolFailed = isToolFailure(a),
       // Clarifications, refusals and tool results speak through the notice; document answers through statements.
       // A finished data lookup answers with its result; its generic notice belongs behind the toggle.
       workflowDone = !!a.workflow && ['completed', 'partial'].includes(a.status),
@@ -120,9 +125,10 @@ export function createMainViews(model, views) {
                 ? '답변 근거를 확인해 주세요'
                 : '답변과 확인 근거'}</UiText>
           </h2>
-          {badge(a.helpLines ? (en?'Workspace help':'사용 안내') : a.catalog ? (en?'Workspace list':'목록 조회') : a.task==='operation_total' ? (en?'Operation total':'운항 합계') : a.task==='report_review' ? (en?'Draft check':'초안 확인') : a.reportDraft ? (en?'Report draft':'보고서 초안') : a.recordSelection ? (en?'Operation records':'운항 기록 조회') : a.task === 'clarification' ? '질문 확인' : a.task === 'unsupported' ? '지원 범위 밖' : a.task === 'position' ? (a.position?.projected ? '예상 기록 위치' : '기록 기준 위치') : a.vesselList ? '선박 목록' : a.task === 'tool' ? '계산 도구' : a.dataStatus ? '자료 등록 현황' : a.routing?.route==='clarify' ? '질문 확인' : a.navigation?.kind==='catalog-status' ? 'AIS 자료 현황' : a.navigation ? '항구 참조 비교' : a.workflow ? '업무 조회·계산' : a.skill ? '업무 스킬' : a.generation === 'llm' ? 'AI 초안' : '문서 검색', 'teal')}
+          {toolFailed ? badge(en ? 'Tool failed' : '도구 실행 실패', 'warn') : badge(a.helpLines ? (en?'Workspace help':'사용 안내') : a.catalog ? (en?'Workspace list':'목록 조회') : a.task==='operation_total' ? (en?'Operation total':'운항 합계') : a.task==='report_review' ? (en?'Draft check':'초안 확인') : a.reportDraft ? (en?'Report draft':'보고서 초안') : a.recordSelection ? (en?'Operation records':'운항 기록 조회') : a.task === 'clarification' ? '질문 확인' : a.task === 'unsupported' ? '지원 범위 밖' : a.task === 'position' ? (a.position?.projected ? '예상 기록 위치' : '기록 기준 위치') : a.vesselList ? '선박 목록' : a.task === 'tool' ? '계산 도구' : a.dataStatus ? '자료 등록 현황' : a.routing?.route==='clarify' ? '질문 확인' : a.navigation?.kind==='catalog-status' ? 'AIS 자료 현황' : a.navigation ? '항구 참조 비교' : a.workflow ? '업무 조회·계산' : a.skill ? '업무 스킬' : a.generation === 'llm' ? 'AI 초안' : '문서 검색', 'teal')}
         </div>
-        {!a.reportDraft && !(missingDocument && a.task==='documents') && noticeIsAnswer && a.notice ? <p className={'small muted'}>{a.notice}</p> : ''}
+        {toolFailed ? <div data-testid={'tool-failure'}>{notice(toolFailureNotice(a, en), 'warning')}</div> : ''}
+        {!toolFailed && !a.reportDraft && !(missingDocument && a.task==='documents') && noticeIsAnswer && a.notice ? <p className={'small muted'}>{a.notice}</p> : ''}
         {/* Only model warnings mean the AI answer failed; e.g. OPERATIONS_CONTEXT_REQUIRED has its own notice. */}
         <UiText>{a.warnings.some((w) => w === 'MODEL_FAILED_EXTRACTIVE_FALLBACK' || w === 'MODEL_NOT_CONFIGURED')
           ? notice(
@@ -169,14 +175,17 @@ export function createMainViews(model, views) {
               'warning',
             )
           : ''}</UiText>
+        <RetiredMatches items={a.retiredMatches} en={en} />
         {presentationIsAnswer && a.warnings.includes('PROJECTED_OPERATIONS') ? <p className={'small muted'}><UiText>{'시뮬레이션 예상 기록이 포함되어 있습니다. 실제 운항 실적이 아닙니다.'}</UiText></p> : ''}
         {!presentationIsAnswer && operationAnswer(a)}
         {a.skill && <><h3>{a.skill.name}</h3><SkillResult answer={a} /></>}
-        {a.toolRuns.map((t, __index) => (
+        {displayToolRuns(a).map((t, __index) => (
           <React.Fragment key={__index}>
             {
               <div className={'card pad mt'}>
-                {t.name === 'voyage_time' ? (
+                {t.name === 'assess_cii_reference_rating' ? (
+                  <CiiReferenceRating run={t} en={en} />
+                ) : t.name === 'voyage_time' ? (
                   <>
                     <UiText>{en ? 'Elapsed ' : '경과 시간 '}</UiText>
                     {n(t.elapsedHours, 2)}
@@ -241,7 +250,8 @@ export function createMainViews(model, views) {
               {toolCalls.map((t, __index) => (
                 <React.Fragment key={__index}>
                   {__index ? ' → ' : ''}
-                  <code className={t.status === 'needs_input' || t.status === 'unsupported' ? 'muted' : ''}>{String(t.name)}</code>
+                  <code className={t.status === 'needs_input' || t.status === 'unsupported' || t.status === 'failed' ? 'muted' : ''}>{String(t.name)}</code>
+                  {t.status === 'failed' ? <UiText>{en ? ' (failed)' : ' (실패)'}</UiText> : ''}
                 </React.Fragment>
               ))}
             </p>
