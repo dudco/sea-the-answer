@@ -251,7 +251,8 @@ def last_position(ctx, args):
             return clarification(ctx, 'POSITION_TIME_UNAVAILABLE', '현재 위치 자료는 UTC 일별 기록입니다. 정확한 시각의 위치는 확인할 수 없습니다. 조회할 날짜를 하루만 알려 주세요.')
         old_day = str(prior.get('date') or '') if prior else ''
         year, month = (int(old_day[:4]), int(old_day[5:7])) if old_day else (None, None)
-        years, periods = intent.date_slots(q, today=intent.local_today(), default_year=year, default_month=month)
+        lookup=re.sub(r'(?:가장\s*)?최근(?:에)?\s*(?=(?:저장|기록))','',q)
+        years, periods = intent.date_slots(lookup, today=intent.local_today(), default_year=year, default_month=month)
         if not periods and re.search(r'\d+[/.]\d+',q):
             return clarification(ctx, 'POSITION_DATE_REQUIRED', '조회 날짜를 연도·월·일로 알려 주세요. 예: 2026년 11월 9일')
         if len(periods) > 1 or (periods and periods[0].start != periods[0].end) or (years and not periods):

@@ -8,7 +8,7 @@ import re
 
 _SIMULATION_PREFIX = re.compile(r'^가상\s*선박\s+')
 _ROUND_TRIP_SUFFIX = re.compile(r'\s*·\s*왕복\s*시나리오\s*$')
-_NAME_END = r'(?=$|[\s,/.·?!]|(?:으로|의|와|과|를|을|는|은|도|에|로|이|가)(?:\s|[?.!]|$))'
+_NAME_END = r'(?=$|[\s,/.·?!]|(?:으로|이랑|랑|하고|의|와|과|를|을|는|은|도|에|로|이|가)(?:\s|[?.!]|$))'
 
 
 def _compact(value):

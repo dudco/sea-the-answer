@@ -11,7 +11,7 @@ from psycopg.types.json import Jsonb
 
 from .. import config, llm
 from ..question_intent import definition_request
-from ..answer_presentation import (UnsupportedMetric, excerpt_table, operation_presentation, output_format,
+from ..answer_presentation import (UnsupportedMetric, cii_reduction_table, excerpt_table, operation_presentation, output_format, sulfur_limit_table,
                                    wants_operation_table)
 from ..errors import require
 from ..validation import number, stamp, text, utc_now
@@ -88,6 +88,19 @@ class AnswerStore:
                 if not summary["count"]:
                     warnings.append("OPERATIONS_NOT_FOUND")
         operation_table = kind == "table" and needs_ops and wants_operation_table(question, task)
+        extracted=None
+        if kind in ("text","table") and not needs_ops:
+            extracted=cii_reduction_table(question,evidence,language)
+            if extracted is None and kind=="table":
+                extracted=sulfur_limit_table(question,evidence,language)
+            if extracted:
+                statements=[]
+                for row in extracted['rows']:
+                    statements.append({'text': ' · '.join(row['cells']), **row['citations'][0]})
+                if kind=="table":
+                    presentation=extracted
+                notice=('Values are extracted from the cited IMO source.' if en else
+                        '열람 가능한 IMO 자료에서 원문 수치와 단위를 추출했습니다.')
         if kind == "chart" or operation_table:
             try:
                 presentation = operation_presentation(summary, kind, question, language)
@@ -113,7 +126,7 @@ class AnswerStore:
         settings=config.llm_settings()
         generation_limit=getattr(settings,'generation_timeout',25)
         generation_budget=generation_limit+3
-        if mode == "llm" and evidence and kind not in {"chart", "unsupported"} and not operation_table:
+        if mode == "llm" and evidence and kind not in {"chart", "unsupported"} and not operation_table and extracted is None:
             if not config.llm_configured():
                 warnings.append("MODEL_NOT_CONFIGURED")
                 failure={'code':'MODEL_NOT_CONFIGURED','retryable':False}

@@ -13,9 +13,10 @@ from pydantic import BaseModel, ConfigDict, model_validator
 
 from . import config, dataset_status, llm, navigation_query, question_intent, question_workflows, tool_planner
 from tools import execution as tool_dispatch
-from tools import calculation_context
+from tools import calculation_context, registry, vessel_list
 from . import question_catalog, question_requests, report_conversation, workspace_help
 from .dataset_intent import DATASETS, inventory_request, sources
+from .answer_presentation import cii_reduction_table, output_format, sulfur_limit_table
 from .errors import ApiError, require
 from .question_intent import explanation_request
 from .validation import text, utc_now
@@ -140,6 +141,7 @@ def validate_request(ctx):
     require(isinstance(body.get('context') or {},dict),'질문 문맥을 확인해 주세요.')
     require(body.get('mode','extractive') in ('llm','extractive'),'답변 모드를 확인해 주세요.')
     require(body.get('language','auto') in ('auto','ko','en'),'언어를 확인해 주세요.')
+    require(body.get('outputFormat','auto') in ('auto','text','table','chart'),'출력 형식을 확인해 주세요.')
     return body,q
 
 
@@ -197,6 +199,28 @@ def finalize(ctx,answer,routing,related=()):
     return answer
 
 
+def verified_reference_evidence(ctx,q,documents):
+    """Pull a small, permission-filtered set for named tables from the original chunks."""
+    if not hasattr(ctx.db,'search_candidates'):
+        return None
+    topic,formatter=None,None
+    if re.search(r'MEPC\s*\.?\s*400\s*\(\s*83\s*\)|CII.{0,18}감축계수',q,re.I):
+        topic,formatter=r'MEPC\s*\.?\s*400\s*\(\s*83\s*\)',cii_reduction_table
+    elif output_format(q,ctx.body.get('outputFormat','auto'))=='table' and re.search(r'황\s*(?:함유량|함량)',q,re.I):
+        topic,formatter=r'IMO\s*2020',sulfur_limit_table
+    if not topic:
+        return None
+    ids=[doc['id'] for doc in documents if doc.get('active') and re.search(topic,doc['title'],re.I)][:20]
+    if not ids:
+        return None
+    evidence=ctx.db.search_candidates(ctx.user,ctx.body.get('filter','all'),ids)
+    result=formatter(q,evidence,ctx.body.get('language','auto'))
+    if result:
+        selected={citation['chunkId'] for row in result['rows'] for citation in row['citations']}
+        return [item for item in evidence if item['id'] in selected]
+    return None
+
+
 def answer_document_request(ctx,q,documents):
     retrieval_question=q
     matches=question_requests.document_matches(q,documents)
@@ -209,7 +233,8 @@ def answer_document_request(ctx,q,documents):
         else:
             includes.append(identifier)
             preferred=preferred or bool(re.match(r'(?:를|을)?\s*우선',suffix))
-    strict=bool(re.search(r'(?:문서|자료|매뉴얼)(?:에서|로|으로)?만|(?:만|에서)\s*(?:인용|참고|찾|답)|only (?:use|from)',q,re.I))
+    scope_words=re.sub(r'(?:영어|한국어|한글|영문|국문)(?:으로|로)?만|\bonly\s+in\s+(?:English|Korean)\b','',q,flags=re.I)
+    strict=bool(re.search(r'(?:문서|자료|매뉴얼)(?:에서|로|으로)?만|(?:만|에서)\s*(?:인용|참고|찾|답)|only (?:use|from)',scope_words,re.I))
     reuse=not matches and re.search(r'(?:같은|동일한|그|방금|앞서)\s*(?:문서|자료)|same (?:source|document)',q,re.I)
     if reuse:
         prior=question_requests.previous_answer(ctx)
@@ -238,7 +263,7 @@ def answer_document_request(ctx,q,documents):
         for i in range(0,len(ids),20):
             items.extend(ctx.db.search(ctx.user,retrieval_question,ctx.body.get('filter','all'),ids[i:i+20]))
         return items
-    evidence=search(ids)
+    evidence=verified_reference_evidence(ctx,q,[doc for doc in documents if doc['id'] in ids]) or search(ids)
     if preferred and not strict:evidence+=search([i for i in eligible if i not in ids])
     fields={**ctx.body,'task':'documents','mode':'llm'}
     result=ctx.db.answer(ctx.user,fields,evidence=evidence[:12])
@@ -252,9 +277,51 @@ def answer(ctx):
     if requested_language:body['language']=requested_language
     if body.get('task','auto')!='auto':return ctx.db.answer(ctx.user,body)
     if body.get('workflowInput') is None:
+        protection=workspace_help.protection_fields(ctx,q)
+        if protection:
+            listing=question_catalog.catalog_intent(q)
+            if (listing and listing[0]=='report_forms') or re.search(r'보고서\s*(?:양식|서식)|report\s+forms?',q,re.I):
+                fields=question_catalog.catalog_fields(ctx,'report_forms')
+                fields['notice']=' '.join(protection['helpLines'])
+                protection=fields
+            return save(ctx,protection,{'method':'rules','route':'workspace_help'})
+        calculator_fields=calculation_context.question_fields(q,body.get('language','auto'))
+        if calculator_fields:
+            return save(ctx,calculator_fields,{'method':'rules','route':calculator_fields.get('task','clarify')})
         topic = workspace_help.help_topic(q)
         if topic:
             return save(ctx,question_catalog.catalog_fields(ctx,'help_'+topic),{'method':'rules','route':'workspace_help'})
+        vessels=vessel_list.explicit_request(ctx)
+        if vessels:
+            return save(ctx,vessels,{'method':'rules','route':'vessel_list'})
+        port_conditions=navigation_query.current_limits_fields(q) or navigation_query.public_condition_fields(q)
+        if port_conditions:
+            return save(ctx,port_conditions,{'method':'rules','route':'navigation_reference'})
+        if navigation_query.is_navigation_question(q) and any(
+            navigation_query.mentions(q,name) for names in navigation_query.ALIASES.values() for name in names
+        ) and re.search(r'우리\s*(?:배|선박)|본선|해답\s*\d|ship|vessel',q,re.I):
+            navigation=navigation_query.try_answer(ctx)
+            if navigation is not None:
+                return navigation
+        conversation_reports=question_catalog.conversation_report_fields(ctx,q,body.get('language')=='en')
+        if conversation_reports:
+            return save(ctx,conversation_reports,{'method':'rules','route':'workspace_help'})
+        if (re.search(r'가장\s*최근|최근\s*저장|\d{4}\s*\.\s*\d',q,re.I)
+                and re.search(r'위치|어디|position|location',q,re.I)
+                and not re.search(r'실시간|추적|보고서|문서|AIS|항만|\blive\b',q,re.I)):
+            call=registry.Call(*registry.parse_call('get_last_recorded_position',{}))
+            result=tool_dispatch.run(ctx,call)
+            return finalize(ctx,result,{'method':'rules','route':'position'})
+        if re.match(r'^(?:그럼|그러면)?\s*(?:그날|그\s*날|그\s*기간)',q) and re.search(r'거리\s*만',q):
+            previous=question_workflows.previous(ctx,ctx.db.ships())
+            if previous and len(previous[1].ships)==len(previous[1].periods)==1:
+                scope=previous[1]; ship=scope.ships[0]; period=scope.periods[0]
+                summary=ctx.db.operation_summary({'ship':ship.id,'from':period.start,'to':period.end})
+                notice=(f'{ship.name} · {period.start}~{period.end} · 항해 거리 {summary["distance"]:g} nm. '
+                        + ('가상 예시를 포함한 기록입니다.' if summary.get('sample') else '저장된 운항 기록 기준입니다.')
+                        if summary['count'] else '해당 선박과 기간의 운항 거리 기록이 없습니다.')
+                return save(ctx,{'task':'workspace_help','status':'completed','helpLines':[notice]},
+                            {'method':'rules','route':'operations_summary'})
         listing=question_catalog.catalog_intent(q)
         if listing:
             return save(ctx,question_catalog.catalog_fields(ctx,*listing),{'method':'rules','route':'workspace_catalog'})
@@ -288,12 +355,39 @@ def answer(ctx):
     if body.get('workflowInput') is not None:
         result=question_workflows.try_answer(ctx,allow_model=False)
         if result is not None:return result
+    if (body.get('task','auto')=='auto'
+            and re.search(r'운항\s*(?:정보\s*)?요약|연료\s*(?:사용량|소비량)?\s*비교',q)
+            and question_intent.date_slots(q)[1]):
+        result=question_workflows.try_answer(ctx,allow_model=False)
+        if result is not None:return result
+    known_reference=(re.search(r'황\s*(?:함유량|함량)|MEPC\s*\.?\s*400\s*\(\s*83\s*\)|CII.{0,18}감축계수|deadweight tonnage',q,re.I)
+                     or re.search(r'원문.{0,12}인용',q) and re.search(r'등화|형상물',q))
+    calculation=calculation_context.resolve(ctx)
+    literal=calculation_context.literal_call(q) if calculation is None else None
+    if literal is not None and calculation_context.NUMBERS_ONLY.search(q):
+        return finalize(ctx,tool_dispatch.run(ctx,literal),{'method':'explicit_calculation'})
     settings=config.llm_settings()
+    if known_reference and calculation is None and not literal:
+        body['mode']='llm' if settings else 'extractive'
+        documents=ctx.db.documents(ctx.user)
+        scoped=answer_document_request(ctx,q,documents)
+        if scoped is not None:
+            return scoped
+        evidence=verified_reference_evidence(ctx,q,documents)
+        return finalize(ctx,ctx.db.answer(ctx.user,{**body,'task':'documents'},evidence=evidence),
+                        {'method':'rules','route':'documents'})
     if settings is None:
+        if calculation is not None or literal is not None:
+            if calculation and calculation.error:
+                return save(ctx,{'notice':calculation.error,'warnings':['CALCULATION_CONTEXT_REQUIRED']},
+                            {'method':'calculation_followup','route':'clarify'})
+            result=tool_dispatch.run(ctx,calculation.call if calculation else literal)
+            if calculation:
+                calculation_context.annotate(result,calculation)
+            return finalize(ctx,result,{'method':'calculation_followup' if calculation else 'explicit_calculation'})
         raise ApiError(503,'MODEL_NOT_CONFIGURED','AI 모델이 연결되어 있지 않아 질문을 처리할 수 없습니다. 관리자에게 모델 설정을 요청해 주세요.')
     # Answer mode is no longer a user choice (ADR 0024): every generator downstream uses the model.
     body['mode']='llm'
-    calculation=calculation_context.resolve(ctx)
     summary=previous_summary(ctx)
     calls=None;error=None
     with ThreadPoolExecutor(max_workers=1) as pool:
@@ -326,6 +420,10 @@ def answer(ctx):
         if calculation.error:
             result=tool_dispatch.clarification(ctx,'CALCULATION_CONTEXT_REQUIRED',calculation.error)
             return finalize(ctx,result,routing,evidence)
+    if literal and (error or not calls or len(calls)==1 and calls[0].tool.name=='calculate_emissions'):
+        calls=[literal]
+        error=None
+        routing['method']='explicit_calculation'
     if error:
         routing['error']=error
         result=tool_dispatch.clarification(ctx,'MODEL_ROUTING_UNAVAILABLE','AI 모델이 질문에 필요한 도구를 고르지 못했습니다. '

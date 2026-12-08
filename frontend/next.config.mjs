@@ -43,8 +43,8 @@ export default function config(phase) {
       cpus: 2,
       // Legacy JSON uploads. Binary uploads use a streaming route handler.
       proxyClientMaxBodySize: '101mb',
-      // Proxy timeout for /api (default 30s); grounded LLM answers can take ~25s+.
-      proxyTimeout: 60000,
+      // Keep the proxy open until the client receives its bounded ask/import timeout.
+      proxyTimeout: 130000,
     },
   };
 }
