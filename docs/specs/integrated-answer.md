@@ -4,6 +4,59 @@
 - 최종 확인: 2026-11-10 (대화형 조건·AIS 현황·질문 표현 보완, 실제 로컬 Qwen 연결·제한된 생성 확인; 전반적 생성 품질은 미달, 검증 기록 참조)
 - 관련: [`api.md`](api.md), [`../architecture.md`](../architecture.md#23-통합-질문-post-apiask), [`../plans/2026-10-08-team-module-integration.md`](../plans/2026-10-08-team-module-integration.md)
 
+## 도구 실행 실패와 테스트용 장애 주입 (2026-12-08)
+
+[계획 P4](../plans/2026-12-08-acceptance-features.md)·최종 평가 RELI-02의 계약이다. 모델 도구 선택 경로(위 "LLM 도구 선택" 절 5단계)에서 데이터 도구 하나를 실행하다 예외가 나면 서버 오류(500) 대신 저장된 실패 답변을 반환한다.
+
+**처리 범위.** `question_router.answer()`의 `tools.execution.run()` 호출(이전 계산 조건을 이어 쓰는 `calculation_followup` 경로 포함)을 감싼다. 도구 실행은 DB SAVEPOINT 안에서 실행하므로 실패하면 그 도구가 쓴 행만 되돌리고, 같은 요청 트랜잭션으로 실패 답변을 저장한다.
+
+| 도구 실행 중 예외 | 결과 |
+|---|---|
+| `ApiError` 4xx (권한 403, 버전·매핑 충돌 409, 입력 400 등) | 의도된 응답이므로 기존처럼 그 상태 코드로 전파 |
+| `ApiError` 5xx (예: `DATA_SOURCE_UNAVAILABLE`) | 실패 답변, 오류 코드 = 해당 `code` |
+| 테스트용 장애 주입 | 실패 답변, 오류 코드 = `FAULT_INJECTED_TOOL_EXECUTION` |
+| psycopg 오류 | 실패 답변, 오류 코드 = `DATA_SOURCE_UNAVAILABLE` |
+| 등록되지 않은 도구(`ArgumentError`) | 실패 답변, 오류 코드 = 그 코드(예: `MODEL_UNKNOWN_TOOL`) |
+| 그 밖의 예상치 못한 예외 | 실패 답변, 오류 코드 = `TOOL_INTERNAL_ERROR` |
+
+DB 연결 자체가 끊겨 SAVEPOINT 되돌리기나 실패 답변 저장도 할 수 없으면 요청 전체가 기존 `503 DATA_SOURCE_UNAVAILABLE`로 끝난다(이 기능 범위 밖). 문서 답변 생성·모델 도구 선택·규칙 경로(`HAEDAP_QUESTION_ROUTER=legacy`)의 예외 처리는 바꾸지 않았다.
+
+**실패 답변.** `queries`·`query_owner`에 저장되어 이력·대화에 이어진다(`conversationId` 연결은 다른 답변과 같다).
+
+```json
+{
+  "id": "…", "task": "tool", "generation": "tool", "status": "tool_failed",
+  "notice": "요청한 계산·조회 도구를 실행하지 못해 결과를 만들지 않았습니다. 잠시 후 다시 시도하거나 관리자에게 문의해 주세요. (오류 코드: FAULT_INJECTED_TOOL_EXECUTION)",
+  "warnings": ["TOOL_EXECUTION_FAILED"],
+  "toolFailure": {"tool": "calculate_emissions", "errorCode": "FAULT_INJECTED_TOOL_EXECUTION"},
+  "statements": [], "evidence": [], "toolRuns": [], "reportSuggested": false,
+  "relatedEvidence": [{"id": "…", "document_id": "…", "title": "…"}],
+  "routing": {"method": "model_tools", "searchMs": 12.3, "planMs": 850.1, "toolCalls": [
+    {"name": "search_documents", "arguments": {"filter": "all"}, "status": "completed", "resultCount": 5, "durationMs": 12.3},
+    {"name": "calculate_emissions", "arguments": {"fuel_t": 5, "factor": 3.114, "dwt": 1000, "distance_nm": 500},
+     "status": "failed", "errorCode": "FAULT_INJECTED_TOOL_EXECUTION", "durationMs": 0.4}]}
+}
+```
+
+- 상태 값 `tool_failed`, 경고 코드 `TOOL_EXECUTION_FAILED`를 추가한다. 영어 질문(`language` 해석이 `en`)이면 안내 문구도 영어다.
+- 수치·`toolRuns`·`operations`·`workflow`·`dataStatus` 등 도구 결과 필드를 만들지 않는다. 검색 근거는 다른 데이터 도구 답변처럼 `relatedEvidence`로 붙을 수 있다.
+- `toolFailure`는 `{tool, errorCode}`만 담는다. 사용자 응답에는 오류 코드만 쓰고 예외 메시지·내부 주소·비밀값을 넣지 않는다.
+- `routing.toolCalls`의 해당 항목은 `status: "failed"`, `errorCode`, `durationMs`를 가진다.
+- 감사 로그: 기존 질의 기록(`query`/`질의`)에 더해 `category="error"`, `action="도구 실행 실패"`, `target=질의 ID`, `detail={tool, errorCode, queryId}`를 남긴다. 서버 로그(`api.question_router`)에는 `tool_execution_failed tool=… code=…`를 남기며, 예상치 못한 예외는 추적 정보(traceback)를 함께 남긴다.
+- 화면은 `status === "tool_failed"`이면 "도구 실행 실패" 배지와 경고 안내를 표시하고 계산 카드를 그리지 않는다(`frontend/src/lib/tool-failure.js`).
+
+**테스트용 장애 주입.** `backend/api/fault_injection.py`.
+
+| 환경 변수 | 값 | 설명 |
+|---|---|---|
+| `HAEDAP_ENV` | `test`일 때만 스위치를 읽음 | 정확히 소문자 `test`. 빈 값·`production`·`TEST` 등은 모두 비활성 |
+| `HAEDAP_FAULT_INJECTION` | 쉼표 구분 지점 목록. 현재 `tool_execution` 하나 | `tool_execution`: 데이터 도구(`kind="data"`) 실행 직전에 `FAULT_INJECTED_TOOL_EXECUTION`으로 실패. 제어 도구(`request_clarification`·`decline_request`)와 문서 답변은 영향 없음 |
+
+- 환경 변수는 호출할 때마다 읽는다(테스트에서 바꿀 수 있음).
+- 운영 비활성 보장: `HAEDAP_ENV`가 `test`가 아니면 `HAEDAP_FAULT_INJECTION`을 무시하고, 앱 시작 시 "ignored" 경고 로그를 남긴다. `test`에서 켜지면 시작 시 "TEST FAULT INJECTION ENABLED" 경고를, 알 수 없는 지점 이름은 별도 경고를 남긴다. `compose.yaml`·`.env.example`의 기본값은 둘 다 빈 값이다.
+- 확인 방법: 서버 `.env`에 `HAEDAP_ENV=test`, `HAEDAP_FAULT_INJECTION=tool_execution`을 넣고 `docker compose up -d --force-recreate backend`로 다시 만든 뒤, 통합 질문에서 계산 질문(예: "연료 5톤, 배출계수 3.114, DWT 1000, 거리 500해리로 배출량 계산해줘")을 한다. 확인이 끝나면 두 값을 비우고 다시 만든다.
+- 회귀 테스트: `backend/tests/test_tool_failure.py`.
+
 ## 통합 질문에서 보고서 준비 및 수정 (2026-12-01)
 
 보고서 생성 요청에는 편집기를 여는 제안을 반환한다. reportDraft의 kind, values, sources, shipId, recordIds, note, contextNote를 편집기와 미리보기가 공유한다. 선택 기록에 대한 순위·상한·조건이 있으면 baseRecordIds에 원래 선택을 보존한다. 중간 일자 제외는 excludedDates, 제목 지정은 title로 표현한다. language는 보고서 양식의 표시 언어다.
@@ -156,7 +209,7 @@ MRV 참고 계산과 MRV·DWT 현황 조회는 질문에 명시한 IMO 7자리�
 | `question`, `language` | |
 | `task` | `documents` · `integrated` · `navigation` · `workflow` |
 | `generation` | `extractive` · `llm` · `tool` · `workflow` |
-| `status` | 기존 `evidence_found` · `insufficient_evidence` · `data_found`와 위 확장 상태 |
+| `status` | 기존 `evidence_found` · `insufficient_evidence` · `data_found`와 위 확장 상태. 도구 실행 실패는 `tool_failed`(위 "도구 실행 실패와 테스트용 장애 주입" 절) |
 | `workflow` | 자연어 업무 실행 시에만 위 검증 범위·되묻기·결과·비교 계약 |
 | `notice`, `warnings[]` | 안내 문구. 경고 코드: `MODEL_NOT_CONFIGURED`, `MODEL_FAILED_EXTRACTIVE_FALLBACK` |
 | `statements[]` | `{text, chunkId, quote}` — 각 문장은 근거 청크와 원문 인용을 가져야 함 |

@@ -303,6 +303,7 @@ uv run --project backend python scripts/benchmark_latency.py api --base-url http
 | `LLM_API_BASE_URL` | `https://api.openai.com/v1` | OpenAI 호환 API 접두 주소. `/chat/completions`는 앱에서 붙임. backend에만 전달 |
 | `LLM_RESPONSE_FORMAT` | `text` | 기본은 JSON 출력 지시와 앱 내부 검증. 지원 서버·모델에서 `json_object` 또는 `json_schema` 선택 |
 | `LLM_REASONING_EFFORT` | (비움) | 모든 모델 호출에 `reasoning_effort` 전송. Ollama의 Qwen3 추론을 끄려면 `none` ([공급자 계약](docs/specs/llm-provider.md)) |
+| `HAEDAP_ENV`, `HAEDAP_FAULT_INJECTION` | (비움) | 테스트 전용 장애 주입. `HAEDAP_ENV=test`일 때만 `HAEDAP_FAULT_INJECTION=tool_execution`이 통합 질문의 데이터 도구 실행을 일부러 실패시킴(`tool_failed` 응답). 그 외에는 무시하고 시작 로그에 경고. 운영 서버에서는 비워 둠 ([명세](docs/specs/integrated-answer.md#도구-실행-실패와-테스트용-장애-주입-2026-12-08)) |
 | `MARITIME_DATA_API_TOKEN`, `MARITIME_DATA_DATABASE_URL` | (비움) | 해사 데이터 Tool 라우트(`/api/maritime-data/*`) 활성화 |
 | `DATABASE_URL`, `HAEDAP_API_ORIGIN` | — | Docker 없이 실행할 때만 사용 (`DATABASE_URL`은 dbmate도 사용) |
 
