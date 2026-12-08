@@ -56,6 +56,28 @@ DB 연결 자체가 끊겨 SAVEPOINT 되돌리기나 실패 답변 저장도 할
 - 운영 비활성 보장: `HAEDAP_ENV`가 `test`가 아니면 `HAEDAP_FAULT_INJECTION`을 무시하고, 앱 시작 시 "ignored" 경고 로그를 남긴다. `test`에서 켜지면 시작 시 "TEST FAULT INJECTION ENABLED" 경고를, 알 수 없는 지점 이름은 별도 경고를 남긴다. `compose.yaml`·`.env.example`의 기본값은 둘 다 빈 값이다.
 - 확인 방법: 서버 `.env`에 `HAEDAP_ENV=test`, `HAEDAP_FAULT_INJECTION=tool_execution`을 넣고 `docker compose up -d --force-recreate backend`로 다시 만든 뒤, 통합 질문에서 계산 질문(예: "연료 5톤, 배출계수 3.114, DWT 1000, 거리 500해리로 배출량 계산해줘")을 한다. 확인이 끝나면 두 값을 비우고 다시 만든다.
 - 회귀 테스트: `backend/tests/test_tool_failure.py`.
+## 폐기 문서 안내 (2026-12-08)
+
+최종 평가 FUNC-06용 계약이다([계획 P5](../plans/2026-12-08-acceptance-features.md)). 폐기(`document_meta.body.status="retired"`) 문서는 검색 후보와 두 색인(OpenSearch·Chroma)에서 빠진 상태를 유지하고, **답변 근거(`evidence`·`statements`·`relatedEvidence`)로 절대 쓰지 않는다**. 대신 사용자가 그 문서를 찾고 있다는 신호가 있으면 문서 이름만 안내한다.
+
+**경우 A — 질문에서 폐기 문서를 지정.** 질문에 열람 가능한 폐기 문서(현재 개정이 `retired`)의 제목·별칭(`question_requests.document_matches`의 규칙) 또는 MEPC 결의 번호(`MEPC.338(76)`, `MEPC 338 (76)`처럼 공백·점을 무시하고 비교)가 있으면 그 문서를 범위로 쓰지 않는다. 사용 중 문서만 지정되지 않았으면 일반 검색 경로로 답하고, 사용 중 문서와 함께 지정되었으면 사용 중 문서만 범위로 쓴다. 같은 위치에서 사용 중 문서가 일치하거나 사용 중 문서 제목에 같은 결의 번호가 있으면, 또는 `제외`·`빼고`·`말고`로 뺀 문서이면 안내하지 않는다. 모델이 `ask_selected_documents`로 폐기 문서 제목을 고르면 그 표기를 범위에서 빼고(`routing.retiredMentionsSkipped`), 남은 문서가 없으면 일반 검색 근거로 문서 답변을 만든다(`routing.requested=["ask_selected_documents"]`). 안내: "질문에서 지정한 문서 「X」(버전, 발행일)는 폐기 상태라 근거로 사용하지 않았습니다." 답변 문장이 있으면 "현재 사용 중인 문서를 기준으로 답했습니다."를 덧붙인다. 도구 선택 경로(`HAEDAP_QUESTION_ROUTER=model`, 기본값)의 모든 응답에 적용하며 규칙 경로(`legacy`)에는 경우 B만 적용된다.
+
+**경우 B — 사용 중 문서에 근거 없음.** `AnswerStore.answer`가 문서 검색 결과 없이 `insufficient_evidence`가 되면(`task=operations` 제외) 같은 사용자가 열람 가능한 폐기 문서의 청크를 DB에서 직접 읽는다(`DocumentStore.retired_candidates`, 현재 개정·`pending_index=false`·열람 범위 SQL 필터 후 다시 검사, 최대 2,000청크, 문서 ID·청크 순서). 질문 토큰은 MEPC 결의 번호, 2자 이상 한글 단어(끝 조사·`이야` 제거), 영문으로 시작하는 2자 이상 단어(`G1`·`CO2` 포함), 숫자이며 `rag_vocabulary.STOPWORDS`와 흔한 질문 표현(`알려줘`, `내용`, `문서` 등)을 뺀다. 각 청크의 문서 제목·절 제목·본문에 나타나는 **고유 질문 토큰이 2개 이상이고 질문 토큰의 40% 이상**이면 일치로 보고, 문서별 최고 점수 순으로 최대 3개를 고른다. 안내: "폐기된 문서 「X」(버전, 발행일)에 관련 내용이 있습니다. 폐기 문서는 답변 근거로 쓰지 않으니, 현재 기준은 담당자에게 확인해 주세요."를 기존 근거 부족 안내 뒤에 붙인다. 일치가 없으면 기존 응답과 같다. 경우 A로 이미 안내한 문서는 다시 넣지 않는다. 선택 문서 워크플로의 근거 부족(`선택 문서 안에서 답변 근거를 찾지 못했습니다.`)에는 적용하지 않는다.
+
+**응답 필드.** 안내가 있을 때만 다음을 추가한다(없으면 생략).
+
+```json
+{"retiredMatches": [{"document_id": "mepc-338-76-r1", "title": "MEPC.338(76) …", "version": "v1",
+                     "issuedAt": "2021-06-17", "reason": "mentioned"}],
+ "warnings": ["RETIRED_DOCUMENT_MATCH"],
+ "notice": "… 질문에서 지정한 문서 「MEPC.338(76) …」(v1, 2021-06-17)는 폐기 상태라 근거로 사용하지 않았습니다. 현재 사용 중인 문서를 기준으로 답했습니다."}
+```
+
+`reason`은 `mentioned`(경우 A) 또는 `keyword`(경우 B), `issuedAt`은 메타에 값이 있을 때만 넣는다. 청크 본문·점수는 응답에 넣지 않는다. 화면은 `retiredMatches`로 문서명·버전·발행일과 `폐기` 배지를 안내 상자로 표시한다.
+
+**권한.** 후보는 항상 요청자의 열람 범위로 거른다(경우 A는 `documents(user)`, 경우 B는 역할별 `scope` SQL 조건과 `role_can_read_scope` 재검사). 삭제(`deleted`) 문서와 이전 개정은 대상이 아니다. `POST /api/ask` 응답 직전, 이력·대화 재조회(`can_read_answer`)에서 `retiredMatches`의 문서도 `evidence`와 같이 다시 검사하며, 열람 권한을 잃었거나 삭제된 문서가 있으면 그 답변을 `answer:null`로 숨긴다. 열람 범위 변경 영향 건수(`access-impact`)에도 포함한다.
+
+**한계.** 키워드 겹침은 형태소 분석·동의어·벡터 유사도를 쓰지 않으므로 표현이 다른 질문은 놓치고, 흔한 단어가 겹치면 관련 없는 폐기 문서를 안내할 수 있다. 폐기 문서가 많으면 청크 상한(문서 ID 순) 뒤의 문서는 경우 B에서 찾지 못한다. 안내는 "그 문서가 폐기되었다"는 사실만 전하며 폐기 문서 내용이 현재 기준과 같거나 다르다는 판단을 하지 않는다.
 
 ## 통합 질문에서 보고서 준비 및 수정 (2026-12-01)
 
@@ -220,6 +242,7 @@ MRV 참고 계산과 MRV·DWT 현황 조회는 질문에 명시한 IMO 7자리�
 | `operationNotice` | 운항 분석이 필요하지만 선박을 선택하지 않았을 때 |
 | `compliance` | `{status:"met"|"unmet"|"unknown", label, actual, limit, rule, reason}` |
 | `reportSuggested` | 보고서 작성 권유 여부 |
+| `retiredMatches[]` | 폐기 문서 안내 `{document_id, title, version, issuedAt?, reason}` (있을 때만, 근거 아님). 경고 `RETIRED_DOCUMENT_MATCH`. [폐기 문서 안내](#폐기-문서-안내-2026-12-08) |
 
 ### 인용 규칙 (LLM 모드)
 

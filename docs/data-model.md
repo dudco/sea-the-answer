@@ -111,6 +111,7 @@ erDiagram
 
 - `scope`: `all`(로그인 사용자) · `operator`(담당자·관리자) · `admin`(관리자만). 바꾸면 같은 논리 문서의 **모든 개정본**에 적용.
 - `status`: `active`(사용 중) · `retired`(폐기) · `deleted`(삭제 — 행은 남기고 검색·열람에서 제외).
+  - `retired` 현재 개정은 검색 후보·두 색인에서 빠지고 답변 근거로 쓰지 않는다. 통합 질문은 열람 가능한 폐기 문서의 이름만 `queries.response.retiredMatches`에 저장해 안내한다(새 테이블·migration 없음, [계약](specs/integrated-answer.md#폐기-문서-안내-2026-12-08)).
 - `revision`: 메타 수정 시각(ms). 낙관적 잠금 `expectedMetaRevision`에 사용.
 - 메타가 없으면 기본값 `{scope:'all', status:'active', …, revision:0}`.
 

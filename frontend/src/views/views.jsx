@@ -15,6 +15,7 @@ import QuestionWorkflow from '../components/question-workflow';
 import DatasetStatus from '../components/dataset-status';
 import VesselList from '../components/vessel-list';
 import CiiReferenceRating from '../components/cii-reference-rating';
+import RetiredMatches from '../components/retired-matches';
 import {generationFailureMessage} from '../lib/generation-failure';
 import {displayToolRuns, isToolFailure, toolFailureNotice} from '../lib/tool-failure';
 import { DocumentExtraction, PendingPdfDocuments } from '../components/document-extractions';
@@ -174,6 +175,7 @@ export function createMainViews(model, views) {
               'warning',
             )
           : ''}</UiText>
+        <RetiredMatches items={a.retiredMatches} en={en} />
         {presentationIsAnswer && a.warnings.includes('PROJECTED_OPERATIONS') ? <p className={'small muted'}><UiText>{'시뮬레이션 예상 기록이 포함되어 있습니다. 실제 운항 실적이 아닙니다.'}</UiText></p> : ''}
         {!presentationIsAnswer && operationAnswer(a)}
         {a.skill && <><h3>{a.skill.name}</h3><SkillResult answer={a} /></>}

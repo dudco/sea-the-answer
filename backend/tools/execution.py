@@ -141,7 +141,8 @@ def workflow(ctx, action, args, period=None):
     earlier = prior[1] if prior and prior[1].action == action else None
     try:
         if action == 'selected_document':
-            documents = ctx.db.documents(ctx.user)
+            # Current revisions only: retired and earlier revisions are never a document scope.
+            documents = [d for d in ctx.db.documents(ctx.user) if d.get('active', True)]
             ids = []
             for mention in args.document_mentions:
                 found = [d['id'] for d in documents if compact(d['title']) == compact(mention)]
