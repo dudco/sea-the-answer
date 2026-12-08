@@ -155,6 +155,52 @@
   }
  },
  {
+  "id": "cii-rating",
+  "question": "해답호 2026년 11월 CII 등급 알려줘",
+  "expected": {
+   "tools": [
+    "assess_cii_reference_rating"
+   ],
+   "args": {
+    "ship_mentions": [
+     "해답호"
+    ],
+    "period_text": "2026년 11월"
+   }
+  }
+ },
+ {
+  "id": "cii-compliance",
+  "question": "별빛호 지난달 운항 기록으로 CII 기준을 충족하는지 확인해줘",
+  "expected": {
+   "tools": [
+    "assess_cii_reference_rating"
+   ],
+   "args": {
+    "ship_mentions": [
+     "별빛호"
+    ],
+    "period_text": "지난달"
+   }
+  }
+ },
+ {
+  "id": "cii-compare",
+  "question": "해답호와 별빛호의 2026년 10월 CII 등급과 부합 여부를 비교해줘",
+  "expected": {
+   "tools": [
+    "assess_cii_reference_rating"
+   ],
+   "args": {
+    "ship_mentions": [
+     "해답호",
+     "별빛호"
+    ],
+    "period_text": "2026년 10월"
+   }
+  }
+ },
+ {
   "id": "port-draught",
   "question": "해답호가 부산항에서 흘수 제한 12m 이상인 선석 알려줘",
   "expected": {

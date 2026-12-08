@@ -13,7 +13,7 @@ from pydantic import ValidationError
 from .schemas import (
     Args, DatasetStatusArgs, AisStatusArgs, OperationsArgs, PositionArgs,
     MrvArgs, CombinedArgs, PortArgs, SelectedDocumentArgs, EmissionsArgs,
-    VoyageTimeArgs, ClarifyArgs, NoArgs, DeclineArgs, VesselListArgs, WorkspaceListArgs,
+    VoyageTimeArgs, ClarifyArgs, NoArgs, DeclineArgs, VesselListArgs, WorkspaceListArgs, CiiReferenceArgs,
 )
 
 
@@ -63,8 +63,12 @@ TOOLS = {tool.name: tool for tool in (
          '질문에 날짜가 있으면 서버가 그 날짜의 위치만 조회하고, 날짜가 없으면 마지막 완료 기록을 조회한다. '
          '현재 위치 추정·실시간 추적은 아니다.', PositionArgs, 'data'),
     Tool('calculate_mrv_reference', 'MRV 보고 자료로 연도별 참고 탄소집약도를 계산한다(여러 연도 비교 포함). '
-         '탄소집약도·MRV 참고값만 물을 때 쓴다. 질문에 있는 IMO 번호로 공개 원자료를 조회할 수 있다. 공식 CII 등급이 아니다.',
+         '탄소집약도·MRV 참고값만 물을 때 쓴다. 질문에 있는 IMO 번호로 공개 원자료를 조회할 수 있다. 공식 CII 등급이 아니다. '
+         'CII 등급·부합 판정은 assess_cii_reference_rating을 쓴다.',
          MrvArgs, 'data', action='mrv_reference'),
+    Tool('assess_cii_reference_rating', '등록 선박의 기간별 일별 운항 기록으로 IMO CII 지침(G1·G2·G3·G4) 기반 참고 등급(A~E)과 '
+         '기준 부합 여부를 계산한다. CII 등급·부합·기준 충족을 물을 때 쓴다. 벌크선만 지원, 공식 연간 CII가 아니다.',
+         CiiReferenceArgs, 'data'),
     Tool('calculate_operations_and_mrv', '일별 운항 실적(연료·CO2·거리 합계)과 MRV 참고 탄소집약도를 함께 계산한다. '
          '질문이 운항 실적과 탄소집약도를 둘 다 명시적으로 요청할 때만 쓴다.', CombinedArgs, 'data', action='combined'),
     Tool('compare_port_conditions', '선박 제원과 항구 선석의 공개 제한값(길이·폭·흘수)을 비교한다. 입항 허가 판정이 아니다.',
