@@ -54,6 +54,7 @@
 | `get_last_recorded_position` | `ship_mentions` ≤1 | 선박 1척 대조(없으면 대화의 선박, 그래도 없으면 되묻기). 위치가 저장된 가장 최근 일별 기록을 고른다. 24:00 UTC 위치를 담는 가상 기록(`note`에 `UTC 일자`)은 그 UTC 날짜가 끝난 뒤에만 쓴다. `note`에 `예상 운항`·`입항 예정`이 있으면 `projected=true`, 안내 문구 앞에 `[예상 기록]`, `warnings`에 `PROJECTED_OPERATIONS`. 실시간 추적이 아님을 항상 밝힌다 | `OperationStore.recent_positions` → `task="position"`, `position` 필드 |
 | `calculate_mrv_reference` | `ship_mentions` ≤2, `period_text`(보고연도), `accept_reference`(bool) | 연도 ≤3, 총 조회 ≤4회. 질문의 IMO 번호로 실제 원자료를 직접 조회한다. 모델 인자 `accept_reference`는 직전 소유 답변이 동의를 물었을 때만 반영한다. | `question_workflows` |
 | `calculate_operations_and_mrv` | 위 두 도구의 인자 | 동일, 총 조회 ≤4회 | `question_workflows` |
+| `assess_cii_reference_rating` | `ship_mentions` ≤2, `period_text` ≤100자 | 선박 대조(없으면 화면 선택 선박, 그래도 없으면 되묻기), 기간은 `date_slots`로 해석해 **한 개**만 허용(연도만 있으면 그해 1월 1일~12월 31일). 선박·기간이 없으면 `continuation.tool`을 이 도구로 둔 되묻기. 벌크선만 계산하고 나머지는 사유 반환([ADR 0026](../adr/0026-period-cii-reference-rating.md)) | `OperationStore.operation_summary` → `tools.cii_reference.assess` → `ToolStore.record_tool_run` |
 | `compare_port_conditions` | `ship_mention`, `port_mentions` ≤5, `berth_mention`, `filters` ≤3(`dimension`: `length`·`beam`·`draught`, `op`: `>=`·`<=`·`>`·`<`·`=`, `value_m` 0 초과 ≤1000), `sort`(`dimension`, `direction`: `asc`·`desc`), `status_filter` | 항구 카탈로그 이름 대조, 실제 MRV 연결 선박만 | `navigation_query` |
 | `ask_selected_documents` | `document_mentions` ≤5 | 열람 가능한 문서 제목 대조 | `question_workflows` |
 | `calculate_emissions` | `fuel_t`, `factor`, `dwt`, `distance_nm` | 기존 수치 범위 | `ToolStore.calculate_emissions` |
@@ -161,7 +162,7 @@ MRV 참고 계산과 MRV·DWT 현황 조회는 질문에 명시한 IMO 7자리�
 | `notice`, `warnings[]` | 안내 문구. 경고 코드: `MODEL_NOT_CONFIGURED`, `MODEL_FAILED_EXTRACTIVE_FALLBACK` |
 | `statements[]` | `{text, chunkId, quote}` — 각 문장은 근거 청크와 원문 인용을 가져야 함 |
 | `evidence[]` | `{id, document_id, title, version, reference, heading, text, page, meta, kind, url, …}` |
-| `toolRuns[]` | 계산 도구 결과 (`id, name, version, …`) |
+| `toolRuns[]` | 계산 도구 결과 (`id, name, version, …`). `assess_cii_reference_rating` 항목은 아래 CII 표시 계약의 기간 참고 등급 필드를 따른다 |
 | `operations` | 운항 분석 시 `{ship, from, to, rows, count, fuel, emission, distance, speed, intensity, sample, cii}` |
 | `operationNotice` | 운항 분석이 필요하지만 선박을 선택하지 않았을 때 |
 | `compliance` | `{status:"met"|"unmet"|"unknown", label, actual, limit, rule, reason}` |
@@ -181,6 +182,35 @@ MRV 참고 계산과 MRV·DWT 현황 조회는 질문에 명시한 IMO 7자리�
 ```
 
 현재 서버는 항상 `unavailable`을 반환합니다. **값이나 등급을 임의로 만들어 넣지 마세요.** 입력값·산식·선종·연도·검증된 기준을 전문 모듈에서 확보한 경우에만 `available`을 반환합니다.
+
+**기간 참고 CII 등급 (2026-12-08, [ADR 0026](../adr/0026-period-cii-reference-rating.md)).** 운항 요약(`operations.cii`)은 계속 `unavailable`이다. 사용자가 CII 등급·부합·기준 충족을 물으면 모델이 `assess_cii_reference_rating`을 고르고, 서버가 등록 IMO 지침(G1·G1 개정·G2·G3 개정·G4)의 값으로 계산한 **기간 참고 등급**을 별도 `toolRuns[]` 항목으로 반환한다. 공식 연간 CII가 아니며 G5 보정계수·항차 제외를 반영하지 않는다. 답변 `task`는 `tool`, `status`는 모든 선박 계산 시 `completed`, 일부만 계산 시 `partial`, 모두 막히면 `insufficient_evidence`다. `notice`에는 선박별 등급·부합 여부와 "기간 참고 등급 · 공식 연간 CII 아님"이, 답변 `warnings`에는 선박별 경고와 막힌 사유 코드의 합집합이 들어간다.
+
+선박마다 `toolRuns[]` 항목 하나(숫자는 모두 문자열 `{value, display}`; `value`는 전체 정밀도, `display`는 소수 4자리 반올림이며 입력값은 4자리 이내로 줄인 값):
+
+| 필드 | 설명 |
+|---|---|
+| `id`, `name`, `version` | `tool_runs` 행 ID, `assess_cii_reference_rating`, `CII-PERIOD-REFERENCE-1.0` |
+| `status`, `reason`, `reasonText`, `reasonTextEn` | `completed` 또는 `blocked`. `blocked`일 때 사유 코드: `UNSUPPORTED_SHIP_TYPE`(벌크선 아님), `DWT_MISSING`, `PERIOD_SPANS_YEARS`, `YEAR_NOT_IN_Z_TABLE`(2023~2030 밖), `NO_OPERATION_RECORDS`, `ZERO_DISTANCE`, `INVALID_RECORD`. 이때 `rating`·`compliance`·`attainedCii`는 `null`이고 기준선·경계는 없다 |
+| `label`, `labelEn`, `official` | "기간 참고 등급 · 공식 연간 CII 아님", 영문 문구, 항상 `false` |
+| `ship` | `{id, name, imo, type, sample}` |
+| `period` | `{from, to, year, days}` (`year`는 두 해에 걸치면 `null`) |
+| `inputs` | `recordCount`, `recordDays`, `missingDateCount`, `missingDates`(최대 31개), `fuel_t`, `co2_t`, `distance_nm`, `dwt`, `capacity`, `capacityCapped`, `sample` |
+| `parameters` | `{shipType: "Bulk carrier", a: "4745", c: "0.622", capacityCap: "279000", zPercent, dd: ["0.86","0.94","1.06","1.18"]}` |
+| `referenceCii`, `requiredCii`, `attainedCii` | 기준선, 요구 CII = (1 − Z/100) × 기준선, 달성 CII = CO₂ × 10⁶ ÷ (용량 × 거리). 단위 `unit` = `gCO2/(dwt·nm)` |
+| `boundaries` | `{superior, lower, upper, inferior}` = 요구 CII × dd |
+| `rating`, `compliance`, `ratingRule` | `A`~`E`; A~C `met`, D~E `unmet`; 경계값과 같으면 나쁜 쪽 등급(원문에 규정 없음, ADR 0026) |
+| `warnings`, `warningDetails` | `PERIOD_INTENSITY_NOT_ANNUAL_CII`(항상), `INCOMPLETE_REQUESTED_DATES`, `NO_CORRECTION_FACTORS`(계산 시), `SAMPLE_DATA`; `warningDetails`는 `{code, message}` |
+| `sources` | `[{reference, title, file, page, item}]` — 등록 문서 제목과 PDF 물리 페이지 |
+| `reportText` | 보고서 삽입 문구(`tools/report_calculations.calculation_excerpt`) |
+
+```json
+{"name": "assess_cii_reference_rating", "version": "CII-PERIOD-REFERENCE-1.0", "status": "completed",
+ "ship": {"name": "해답 1호", "type": "Bulk carrier"}, "period": {"from": "2026-11-01", "to": "2026-11-30", "year": 2026, "days": 30},
+ "attainedCii": {"value": "3.33185185…", "display": "3.3319"}, "requiredCii": {"value": "3.73721894…", "display": "3.7372"},
+ "boundaries": {"superior": {"display": "3.2140"}, "lower": {"display": "3.5130"}, "upper": {"display": "3.9615"}, "inferior": {"display": "4.4099"}},
+ "rating": "B", "compliance": "met", "label": "기간 참고 등급 · 공식 연간 CII 아님",
+ "warnings": ["PERIOD_INTENSITY_NOT_ANNUAL_CII", "NO_CORRECTION_FACTORS", "SAMPLE_DATA"]}
+```
 
 ## 4. 기준 비교 (`criterion`)
 

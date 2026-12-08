@@ -84,7 +84,7 @@ def source(reference, page, item):
 
 def sources(year=None, z=None):
     z_item = (f'Table 1 감축계수 Z: {year}년 {fmt(z)}% (2019 기준선 대비). 요구 CII = (1 − Z/100) × 기준선 식은 '
-              'MARPOL 부속서 VI 제28규칙에 있으며 등록 문서에는 없음') if year else 'Table 1 감축계수 Z(2023~2030)'
+              '등록 문서에 없음(MARPOL 부속서 VI 제28규칙·G3 원 지침 MEPC.338(76), 미등록)') if year else 'Table 1 감축계수 Z(2023~2030)'
     return [
         source('MEPC.352(78)', 4, '4절 식 (1) attained CII = M / W, 4.1절 식 (2) M = Σ FCj × CFj'),
         source('MEPC.412(84)', 2, '4.2절(개정) 식 (3) Ws = C × Dt, 벌크선 용량 C는 DWT'),
