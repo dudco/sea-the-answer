@@ -116,6 +116,8 @@
 
 ### adr — 설계 결정
 
+- [0026 벌크선 기간 참고 CII 등급 도구](adr/0026-period-cii-reference-rating.md) — 채택 (운항 요약 `cii`는 계속 unavailable)
+
 - [0020 Chroma 전용 이미지](adr/0020-dedicated-chroma-image.md): 대체됨(0021). 전용 서버 분리는 유지.
 
 - [0017 문서 분석 토큰의 제한된 메모리 재사용](adr/0017-bounded-chunk-token-reuse.md) — 대체됨(0023)

@@ -23,3 +23,7 @@ class ToolStore:
 
     def voyage_time(self, payload: dict) -> dict:
         return self._record_calculation("voyage_time", payload, basic.voyage_time(payload))
+
+    def record_tool_run(self, name: str, payload: dict, output: dict) -> dict:
+        """Store a result computed by a pure tool module (e.g. tools.cii_reference) like other calculations."""
+        return self._record_calculation(name, payload, output)

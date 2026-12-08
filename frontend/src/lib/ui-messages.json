@@ -1016,5 +1016,17 @@
   "이 내용으로 보고서 초안 작성": "Open report draft",
   "운항 기록 조회": "Operation records",
   "PDF 생성 중…": "Creating PDF…",
-  "다운로드": "Download"
+  "다운로드": "Download",
+  "CII 기간 참고 등급": "CII period reference rating",
+  "기간 참고 등급 · 공식 연간 CII 아님": "Period reference rating · not an official annual CII",
+  "출처 (등록 IMO 문서·물리 페이지)": "Sources (registered IMO documents · physical pages)",
+  "요구 CII 부합": "Meets required CII",
+  "요구 CII 미달": "Below required CII",
+  "우수 경계 (A|B)": "Superior (A|B)",
+  "하한 경계 (B|C)": "Lower (B|C)",
+  "상한 경계 (C|D)": "Upper (C|D)",
+  "열등 경계 (D|E)": "Inferior (D|E)",
+  "요청 기간의 집약도로 계산한 참고 등급이며 공식 연간 CII가 아닙니다.": "A reference rating from the requested period, not the official annual CII.",
+  "기간 중 운항 기록이 없는 날짜가 있습니다.": "Some dates in the period have no records.",
+  "G5 보정계수·항해 조정(항차 제외)을 적용하지 않았습니다.": "G5 correction factors and voyage adjustments are not applied."
 }

@@ -24,6 +24,7 @@ RULES = (
     '등록 자료 현황·운항 실적·MRV 참고값·항구 선석 비교·배출량·항해 시간 계산은 해당 도구를 고르세요. '
     '저장된 선박 목록이나 IMO 번호 예시를 달라는 질문은 list_vessels입니다. 선박명이나 IMO 번호를 되묻지 마세요. '
     '운항 실적과 MRV 참고값을 함께 물으면 calculate_operations_and_mrv입니다. '
+    '등록 선박의 CII 등급(A~E)이나 CII 기준 부합·충족 여부를 물으면 assess_cii_reference_rating입니다. CII가 무엇인지 같은 설명은 문서 질문입니다. '
     '선박이 지금·현재 어디 있는지, 마지막 위치를 물으면 get_last_recorded_position을 고르세요. '
     '직전 위치의 기록 시각·날짜나 실제/가상/예상 여부를 묻는 후속도 get_last_recorded_position입니다. 실시간 연속 추적 요청으로 바꾸지 마세요. '
     '대상이나 작업이 불명확하면 request_clarification, 실시간 연속 추적·기상·예측·자료 변경·입항 승인·해사 무관 요청은 decline_request를 고르세요. '

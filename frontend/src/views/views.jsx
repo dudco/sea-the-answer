@@ -14,6 +14,7 @@ import NavigationAnswer from '../components/navigation-answer';
 import QuestionWorkflow from '../components/question-workflow';
 import DatasetStatus from '../components/dataset-status';
 import VesselList from '../components/vessel-list';
+import CiiReferenceRating from '../components/cii-reference-rating';
 import {generationFailureMessage} from '../lib/generation-failure';
 import {displayToolRuns, isToolFailure, toolFailureNotice} from '../lib/tool-failure';
 import { DocumentExtraction, PendingPdfDocuments } from '../components/document-extractions';
@@ -180,7 +181,9 @@ export function createMainViews(model, views) {
           <React.Fragment key={__index}>
             {
               <div className={'card pad mt'}>
-                {t.name === 'voyage_time' ? (
+                {t.name === 'assess_cii_reference_rating' ? (
+                  <CiiReferenceRating run={t} en={en} />
+                ) : t.name === 'voyage_time' ? (
                   <>
                     <UiText>{en ? 'Elapsed ' : '경과 시간 '}</UiText>
                     {n(t.elapsedHours, 2)}
