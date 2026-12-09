@@ -17,6 +17,8 @@ from tools import registry
 MAX_CALLS = 3
 RULES = (
     '문서 제목 목록, 지원하는 보고서 양식, 내 저장 보고서를 물으면 list_workspace_items를 고릅니다. '
+    '보고서 양식(report_forms)은 앱에서 작성할 수 있는 보고서 종류를 직접 물을 때만입니다. '
+    '점검표·체크리스트·절차서·양식처럼 등록 문서의 내용(무엇을 기록·확인·요청하는지, 흐름)을 물으면 answer_from_documents를 고르세요. '
     '프로그램 자체 또는 탭 사용법은 list_workspace_items의 help_overview, help_chat, help_documents, help_operations, help_reports를 선택하세요. '
     '개별 운항 기록 목록은 summarize_operations의 listing=true로, 상·하위 기록은 rank_by와 rank_order로 조회하고 전체 기간 합계는 all_records_metric을 사용하세요. '
     '용어 정의·규정·기준·절차 설명처럼 문서만으로 답할 질문은 answer_from_documents를 고르세요. '
@@ -40,6 +42,7 @@ RULES = (
 EXAMPLES = [
     ('별빛호 지난주 이동 거리 합계 알려줘', 'summarize_operations', {'ship_mentions': ['별빛호'], 'period_text': '지난주'}),
     ('황산화물 배출 규제 설명해줘', 'answer_from_documents', {}),
+    ('화물 고박 점검표에는 무엇을 확인하라고 되어 있어?', 'answer_from_documents', {}),
     ('인천항 다음 주 혼잡도를 예측해줘', 'decline_request', {'reason': 'forecast'}),
 ]
 

@@ -180,6 +180,57 @@ def test_no_evidence_points_to_keyword_matched_retired_document_without_citing_i
     assert db.saved[0]['retiredMatches'] == answer['retiredMatches']
 
 
+class Drafted(Memory):
+    """Memory store whose model reply is fixed; records what the model was told."""
+    def __init__(self, evidence, rows, statements):
+        super().__init__(evidence, rows)
+        self.statements, self.model_calls = statements, []
+    def grounded_response(self, question, evidence, language, **options):
+        self.model_calls.append(options)
+        return {'statements': deepcopy(self.statements)}
+
+
+def llm_on(monkeypatch):
+    from api import config
+    monkeypatch.setattr(config, 'llm_configured', lambda: True)
+    monkeypatch.setattr(config, 'llm_settings', lambda: SETTINGS)
+
+
+def test_uncited_search_candidates_still_point_to_keyword_matched_retired_document(monkeypatch):
+    # Server check 2026-12-09: hybrid search returned 5 current chunks, the model cited none,
+    # and the old "no candidates" condition skipped the retired lookup entirely.
+    llm_on(monkeypatch)
+    db = Drafted(EVIDENCE, ROWS, [])
+    answer = db.answer({'id': 'u', 'role': 'operator'},
+                       {'question': '벌크선 기준선 계산 방식', 'task': 'documents', 'mode': 'llm'})
+    assert answer['status'] == 'insufficient_evidence' and answer['statements'] == []
+    assert answer['evidence'] == EVIDENCE  # current candidates stay; the retired document is not added
+    assert [(m['document_id'], m['reason']) for m in answer['retiredMatches']] == [('doc-old', 'keyword')]
+    assert '폐기 문서는 답변 근거로 쓰지 않으니' in answer['notice']
+    assert '벌크선 기준선은' not in json.dumps(answer, ensure_ascii=False)
+
+
+def test_supported_model_answer_gets_no_keyword_notice(monkeypatch):
+    llm_on(monkeypatch)
+    cited = [{'text': 'MRV는 보고 제도입니다.', 'chunkId': 'chunk-1', 'quote': 'MRV는 보고 제도이다.'}]
+    answer = Drafted(EVIDENCE, ROWS, cited).answer(
+        {'id': 'u', 'role': 'operator'}, {'question': '벌크선 기준선 계산 방식', 'task': 'documents', 'mode': 'llm'})
+    assert answer['status'] == 'evidence_found' and 'retiredMatches' not in answer
+
+
+def test_model_is_told_which_named_documents_are_retired(monkeypatch):
+    llm_on(monkeypatch)
+    named = retired.mentioned('MEPC.338(76) 기준선 계산', [OLD])
+    db = Drafted(EVIDENCE, ROWS, [])
+    db.answer({'id': 'u', 'role': 'operator'},
+              {'question': 'MEPC.338(76) 기준선 계산', 'task': 'documents', 'mode': 'llm'}, retired_mentions=named)
+    assert db.model_calls[-1]['retired_titles'] == [OLD['title']]
+    plain = Drafted(EVIDENCE, ROWS, [])
+    plain.answer({'id': 'u', 'role': 'operator'},
+                 {'question': '벌크선 기준선 계산', 'task': 'documents', 'mode': 'llm'})
+    assert 'retired_titles' not in plain.model_calls[-1]
+
+
 def test_unmatched_or_answered_questions_keep_existing_behaviour():
     plain = Memory([], ROWS).answer({'id': 'u', 'role': 'crew'}, {'question': '평형수 교환 시기', 'task': 'documents'})
     baseline = Memory([], []).answer({'id': 'u', 'role': 'crew'}, {'question': '평형수 교환 시기', 'task': 'documents'})
@@ -233,3 +284,26 @@ def test_tokens_keep_alphanumeric_codes_and_strip_copula():
     assert retired.tokens('G1 지침의 CO2 계산이야?') == {'g1', '지침', 'co2', '계산'}
     assert retired.shared({'g1'}, 'CII 계산 방법 지침 (G1)') == {'g1'}
     assert retired.shared({'g1'}, 'G12 개정') == set()
+
+
+def test_grounded_request_lists_retired_titles_and_forbids_using_them_as_source():
+    import httpx
+    from api import llm
+    sent = []
+
+    def handler(request):
+        sent.append(json.loads(request.content))
+        return httpx.Response(200, json={'choices': [{'finish_reason': 'stop', 'message': {
+            'role': 'assistant', 'content': json.dumps({'insufficient': True, 'statements': []})}}]})
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        llm.grounded_response('HAE-01 점검표에서 무엇을 기록해?', EVIDENCE, 'ko', SETTINGS, client=client,
+                              retired_titles=['(테스트용) HAE-01 · 연료 전환 점검표', '', None])
+        llm.grounded_response('HAE-01 점검표에서 무엇을 기록해?', EVIDENCE, 'ko', SETTINGS, client=client)
+    named, plain = sent
+    system, user = named['messages'][0]['content'], json.loads(named['messages'][1]['content'])
+    assert user['retiredDocuments'] == ['(테스트용) HAE-01 · 연료 전환 점검표']
+    assert 'retiredDocuments' in system and '주어나 출처로 쓰지 말고' in system
+    assert [e['chunkId'] for e in user['evidence']] == ['chunk-1']
+    assert 'retiredDocuments' not in json.loads(plain['messages'][1]['content'])
+    assert 'retiredDocuments' not in plain['messages'][0]['content']
