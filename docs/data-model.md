@@ -178,7 +178,7 @@ erDiagram
 | `audit` | `id`, `at`, `actor`(이름), `category`, `action`, `target`, `detail`(JSON) | 감사 로그 (관리 화면 최근 500건) |
 | `settings` | `key`, `value` | 아래 키 참고 |
 
-`changes.kind`: `document.save`, `document.delete`, `ship.save`, `operation.save`, `operation.import`, `operation.delete`, `report.approve`.
+`changes.kind`: `document.save`, `document.delete`, `ship.save`, `ship.delete`, `operation.save`, `operation.import`, `operation.delete`, `report.approve`.
 `changes.status`: 관리자 직접 변경은 즉시 `approved`로 기록. 보고서 검토 요청(및 이전 버전의 요청)은 `pending` → `approved` / `rejected`.
 
 `settings` 키: `schema`(`'2'`), `autoBackup`(`daily`|`off`), `autoBackupDay`(마지막 자동 백업 UTC 날짜), `publicAccessV1`(이전 버전 잔존 키; 현재 인증 정책에 사용하지 않음).

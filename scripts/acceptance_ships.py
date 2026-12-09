@@ -12,12 +12,16 @@ Expected values (totals, sub-periods, CII) come from the same tool the app runs
   generate  write ships/operations and expected values (deterministic, no network)
   load      POST them to a running server as an admin (/api/changes)
   verify    read /api/operations back and compare with the generated files
+  remove    delete ships and all their operation records through the API (admin; ship.delete).
+            Without --name: the three ships above. With --name: those ships by exact name.
+            It only lists what it would delete unless --yes is given.
 
 Examples (repository root):
   python scripts/acceptance_ships.py generate --out .verification/acceptance-ships
   python scripts/acceptance_ships.py load --out .verification/acceptance-ships \
       --base-url https://gpusystem.tail7c959d.ts.net:8443 --username admin
   python scripts/acceptance_ships.py verify --out .verification/acceptance-ships --base-url ... --username admin
+  python scripts/acceptance_ships.py remove --base-url ... --username admin --name 해답호 --name 별빛호 [--yes]
 The password is read from HAEDAP_BENCH_PASSWORD or asked at the prompt; it is never written.
 """
 
@@ -257,19 +261,71 @@ def verify(out: Path, base_url, username):
     return 1 if problems else 0
 
 
+def removal_plan(current, names=None):
+    """Ships to delete with their records; ``names`` None means the generated test ships (by fixed id)."""
+    ships = current.get("ships", [])
+    if names:
+        chosen = [s for s in ships if s.get("name") in set(names)]
+        missing = sorted(set(names) - {s.get("name") for s in chosen})
+    else:
+        ids = {ship_id(k) for k in ("ship-1", "ship-2", "ship-3")}
+        chosen, missing = [s for s in ships if s["id"] in ids], []
+    plan = [{"ship": s, "records": sorted((r for r in current.get("records", []) if r.get("ship") == s["id"]),
+                                         key=lambda r: r["date"])} for s in chosen]
+    return plan, missing
+
+
+def remove(base_url, username, names=None, yes=False, log=print, client=None, headers=None):
+    if client is None:
+        client, headers = session(base_url, username)
+    plan, missing = removal_plan(client.get("/api/operations", headers=headers).json(), names)
+    if missing:
+        raise SystemExit(f"없는 선박 이름: {missing} — 아무것도 지우지 않았습니다.")
+    if not plan:
+        log("지울 선박이 없습니다.")
+        return 0
+    for item in plan:
+        dates = [r["date"] for r in item["records"]]
+        log(f"  {item['ship']['name']} (DWT {item['ship'].get('dwt')}): 운항 기록 {len(dates)}건"
+            + (f" {dates[0]}~{dates[-1]}" if dates else ""))
+    if not yes:
+        log("확인만 했습니다. 지우려면 --yes를 붙여 다시 실행하세요. 삭제는 되돌릴 수 없습니다(백업으로만 복구).")
+        return 0
+
+    def change(kind, payload):
+        response = client.post("/api/changes", headers=headers, json={"kind": kind, "payload": payload})
+        if response.status_code != 200:
+            raise SystemExit(f"{kind} 실패 {payload.get('name') or payload.get('date')}: "
+                             f"HTTP {response.status_code} {response.text[:300]}")
+
+    for item in plan:
+        for record in item["records"]:
+            change("operation.delete", {"id": record["id"], "version": record["version"], "date": record["date"]})
+        ship = item["ship"]
+        change("ship.delete", {"id": ship["id"], "version": ship["version"], "name": ship["name"]})
+        log(f"삭제: {ship['name']} (기록 {len(item['records'])}건)")
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("action", choices=("generate", "load", "verify"))
-    parser.add_argument("--out", type=Path, required=True, help="ships.json·operations.json·expected.json 폴더")
+    parser.add_argument("action", choices=("generate", "load", "verify", "remove"))
+    parser.add_argument("--out", type=Path, help="ships.json·operations.json·expected.json 폴더")
     parser.add_argument("--base-url")
     parser.add_argument("--username")
+    parser.add_argument("--name", action="append", default=[], help="remove: 지울 선박 이름(정확히 일치, 여러 번)")
+    parser.add_argument("--yes", action="store_true", help="remove: 목록 확인 없이 실제로 삭제")
     args = parser.parse_args(argv)
+    if args.action != "remove" and args.out is None:
+        parser.error("--out이 필요합니다.")
     if args.action == "generate":
         ships, records = generate(args.out)
         print(f"{args.out}: 선박 {len(ships)}척, 운항 기록 {len(records)}건, 기준값 expected.json")
         return 0
     if not args.base_url or not args.username:
-        parser.error("load·verify에는 --base-url과 --username이 필요합니다.")
+        parser.error("load·verify·remove에는 --base-url과 --username이 필요합니다.")
+    if args.action == "remove":
+        return remove(args.base_url, args.username, args.name or None, args.yes)
     if args.action == "load":
         load(args.out, args.base_url, args.username)
         return 0

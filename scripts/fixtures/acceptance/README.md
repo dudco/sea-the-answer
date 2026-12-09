@@ -33,6 +33,10 @@ python scripts/acceptance_ships.py generate --out .verification/acceptance-ships
 python scripts/acceptance_ships.py load   --out .verification/acceptance-ships --base-url <URL> --username <admin>
 python scripts/acceptance_ships.py verify --out .verification/acceptance-ships --base-url <URL> --username <admin>
 
+# 선박 정리: 생성한 해답 1~3호(이름 없이) 또는 이름으로 고른 선박과 그 운항 기록을 삭제. --yes 없이는 목록만 보여 줌
+python scripts/acceptance_ships.py remove --base-url <URL> --username <admin> --name 해답호 --name 별빛호
+python scripts/acceptance_ships.py remove --base-url <URL> --username <admin> --name 해답호 --name 별빛호 --yes
+
 # P1: 실행 (결과 파일은 새 이름으로만 저장)
 python scripts/acceptance_run.py --base-url <URL> --username test-operator \
     --cases scripts/fixtures/acceptance/func01-routing.json --output .verification/acceptance/func01-run1.json

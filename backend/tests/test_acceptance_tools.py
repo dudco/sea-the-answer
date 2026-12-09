@@ -235,3 +235,52 @@ def test_checked_in_case_files_load_and_name_registered_tools():
         counts[case["set"].split("/")[0]] = counts.get(case["set"].split("/")[0], 0) + 1
     assert counts == {"PERF-01": 30, "PERF-02": 30, "USAB-01": 20, "FUNC-01": 20, "FUNC-02": 6, "PERF-03": 5,
                       "EXTRA-01": 7, "PERF-04": 23, "RELI-04": 20, "FUNC-06": 6, "RELI-01": 3}
+
+
+# ------------------------------------------------------------------ removing ships (ship.delete)
+
+def ops_server(state, posted):
+    def handler(request):
+        path = request.url.path
+        if path == "/api/operations":
+            return httpx.Response(200, json=state)
+        body = json.loads(request.content)
+        posted.append((body["kind"], body["payload"]))
+        return httpx.Response(200, json={"id": "c", "status": "approved", "result": {}})
+    return httpx.Client(base_url="http://test", transport=httpx.MockTransport(handler))
+
+
+STATE = {"ships": [{"id": "s1", "name": "해답호", "dwt": 50000, "version": 2},
+                   {"id": "s2", "name": "별빛호", "dwt": 40000, "version": 1}],
+         "records": [{"id": "r2", "ship": "s1", "date": "2026-09-02", "version": 1},
+                     {"id": "r1", "ship": "s1", "date": "2026-09-01", "version": 3},
+                     {"id": "r3", "ship": "s2", "date": "2026-09-01", "version": 1}]}
+
+
+def test_remove_lists_only_without_yes_and_refuses_unknown_names():
+    posted, lines = [], []
+    ships.remove("http://test", "admin", ["해답호"], yes=False, log=lines.append,
+                 client=ops_server(STATE, posted), headers={})
+    assert posted == [] and "운항 기록 2건 2026-09-01~2026-09-02" in lines[0]
+    with pytest.raises(SystemExit):
+        ships.remove("http://test", "admin", ["해답호", "없는호"], yes=True, log=lines.append,
+                     client=ops_server(STATE, posted), headers={})
+    assert posted == []
+
+
+def test_remove_deletes_records_then_the_ship_with_versions():
+    posted = []
+    ships.remove("http://test", "admin", ["해답호"], yes=True, log=lambda *_: None,
+                 client=ops_server(STATE, posted), headers={})
+    assert posted == [("operation.delete", {"id": "r1", "version": 3, "date": "2026-09-01"}),
+                      ("operation.delete", {"id": "r2", "version": 1, "date": "2026-09-02"}),
+                      ("ship.delete", {"id": "s1", "version": 2, "name": "해답호"})]
+
+
+def test_remove_without_names_targets_only_the_generated_ships():
+    fleet, records = ships.ships_and_records()
+    state = {"ships": STATE["ships"] + [{**s, "version": 1} for s in fleet],
+             "records": STATE["records"] + [{**r, "version": 1} for r in records]}
+    plan, missing = ships.removal_plan(state)
+    assert missing == [] and [p["ship"]["name"] for p in plan] == ["해답 1호", "해답 2호", "해답 3호"]
+    assert [len(p["records"]) for p in plan] == [30, 30, 3]

@@ -15,6 +15,7 @@
 - [x] P3 `scripts/acceptance_ships.py`: 해답 1호·2호(각 30일)와 RELI-02용 해답 3호를 결정적으로 생성하고, 앱 CII 도구와 같은 계산으로 기준값(`expected.json`)을 낸다. `load`·`verify`로 서버에 적재·대조한다.
 - [x] P1 `scripts/acceptance_run.py`: 로그인 후 케이스를 `/api/ask`(질문마다 새 대화) 또는 `/api/search`로 보내 응답 원문·도구·근거 위치·시간을 새 파일에 저장한다.
 - [x] P2 `scripts/acceptance_score.py`: 도구 일치, 상위 5개 적중, 출처 3항목, 수치 상대오차(도구 결과와 답변 문장 따로), 답변 언어, CII 등급, 근거 부족 1차 분류. 의미 판정은 `review`로 사람에게 넘긴다.
+- [x] 선박 정리: 관리자 변경 `ship.delete`(기록이 없고 해사 데이터에 연결되지 않은 선박만)와 `acceptance_ships.py remove`(기본은 목록만, `--yes`로 삭제).
 - [x] 질의 세트 초안 170건(`scripts/fixtures/acceptance/`), 제한 문서·FUNC-04 검증 문서 원문.
 - [ ] 라벨 확인: 근거 페이지(서버 등록 PDF 기준), 정답값, 보고서 경로 도구, 평균 속력 정의. 확인한 케이스는 `label_status: confirmed`.
 - [ ] 서버에 테스트 선박 적재·대조, P6 CII 결과 카드 확인.
