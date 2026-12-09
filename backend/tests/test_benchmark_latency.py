@@ -3,6 +3,7 @@
 import json
 
 import httpx
+import pytest
 
 from api import config
 from scripts import benchmark_latency as bench
@@ -135,3 +136,14 @@ def test_run_api_logs_in_and_summarizes_against_kpi():
     text = " ".join(report["findings"])
     assert "답변 생성" in text and "발췌 대체 2건" in text
     assert "pw" not in json.dumps(report)
+
+
+def test_login_stops_when_the_session_cookie_is_not_sent_back():
+    def handler(request):
+        if request.url.path == "/api/health":
+            return httpx.Response(200, json={"csrfToken": "tok", "user": {"id": "guest_x", "role": "guest"}})
+        return httpx.Response(200, json={"user": {"id": "u1"}})
+
+    client = httpx.Client(base_url="http://app.test", transport=httpx.MockTransport(handler))
+    with pytest.raises(SystemExit, match="https://"):
+        bench.login(client, "crew", "pw")

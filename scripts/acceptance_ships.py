@@ -210,10 +210,18 @@ def session(base_url, username):
     return client, login(client, username, password)
 
 
+def operations(client, headers):
+    """GET /api/operations; an error body must never be read as "no ships"."""
+    response = client.get("/api/operations", headers=headers)
+    if response.status_code != 200:
+        raise SystemExit(f"운항 정보 조회 실패: HTTP {response.status_code} {response.text[:300]}")
+    return response.json()
+
+
 def load(out: Path, base_url, username):
     ships, records = read(out)
     client, headers = session(base_url, username)
-    current = client.get("/api/operations", headers=headers).json()
+    current = operations(client, headers)
     taken = {s["name"] for s in current.get("ships", [])} & {s["name"] for s in ships}
     if taken:
         raise SystemExit(f"같은 이름의 선박이 이미 있습니다: {sorted(taken)} — 적재하지 않았습니다.")
@@ -254,7 +262,7 @@ def compare(ships, records, current):
 def verify(out: Path, base_url, username):
     ships, records = read(out)
     client, headers = session(base_url, username)
-    problems = compare(ships, records, client.get("/api/operations", headers=headers).json())
+    problems = compare(ships, records, operations(client, headers))
     for line in problems[:50]:
         print("  - " + line)
     print("일치합니다." if not problems else f"불일치 {len(problems)}건")
@@ -278,7 +286,7 @@ def removal_plan(current, names=None):
 def remove(base_url, username, names=None, yes=False, log=print, client=None, headers=None):
     if client is None:
         client, headers = session(base_url, username)
-    plan, missing = removal_plan(client.get("/api/operations", headers=headers).json(), names)
+    plan, missing = removal_plan(operations(client, headers), names)
     if missing:
         raise SystemExit(f"없는 선박 이름: {missing} — 아무것도 지우지 않았습니다.")
     if not plan:
