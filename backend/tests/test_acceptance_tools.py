@@ -284,3 +284,10 @@ def test_remove_without_names_targets_only_the_generated_ships():
     plan, missing = ships.removal_plan(state)
     assert missing == [] and [p["ship"]["name"] for p in plan] == ["해답 1호", "해답 2호", "해답 3호"]
     assert [len(p["records"]) for p in plan] == [30, 30, 3]
+
+
+def test_operations_error_is_not_read_as_an_empty_fleet():
+    client = httpx.Client(base_url="http://test", transport=httpx.MockTransport(
+        lambda r: httpx.Response(401, json={"error": {"code": "AUTH_REQUIRED"}})))
+    with pytest.raises(SystemExit, match="HTTP 401"):
+        ships.remove("http://test", "admin", names=["해답호"], client=client, headers={}, log=lambda *_: None)

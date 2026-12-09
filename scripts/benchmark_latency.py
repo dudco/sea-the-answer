@@ -323,6 +323,11 @@ def login(client, username, password):
     user = response.json()["user"]
     if user.get("must_change_password"):
         raise SystemExit("비밀번호 변경이 필요한 계정입니다. 화면에서 먼저 변경하세요.")
+    # A Secure session cookie is never sent back over plain http, so the next request runs as a guest.
+    current = ((client.get("/api/health").json() or {}).get("user") or {}).get("id")
+    if current is not None and current != user["id"]:
+        raise SystemExit("로그인은 됐지만 세션 쿠키가 다음 요청에 실리지 않았습니다. "
+                         "서버가 HAEDAP_HTTPS=1(HTTPS 전용 쿠키)이면 --base-url을 https:// 주소로 지정하세요.")
     return {"X-Haedap-Token": token, "X-Haedap-Identity": user["id"]}
 
 

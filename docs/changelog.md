@@ -1,5 +1,10 @@
 # 변경 이력과 검증 기록
 
+## 2026-12-10 — 평가 스크립트의 세션 누락 감지
+
+- 서버 적재 중 `acceptance_ships.py load`가 HTTP 401(`사용자 상태가 바뀌었습니다`)로 멈췄다. 서버가 `HAEDAP_HTTPS=1`이라 세션 쿠키가 HTTPS 전용인데 `--base-url http://127.0.0.1:5173`으로 접속해, 로그인 직후 요청부터 쿠키가 실리지 않은 것이 원인이다. 같은 상태에서 `remove`는 "없는 선박 이름", `verify`는 "선박 없음"으로 잘못 보고했다. 조회 오류 본문을 빈 선단으로 읽었기 때문이다.
+- 로그인 직후 `/api/health`의 사용자가 로그인한 계정과 다르면 https 주소를 쓰라는 안내와 함께 멈춘다(`benchmark_latency.login`, 평가 스크립트 공통). `acceptance_ships.py`는 `/api/operations`가 200이 아니면 HTTP 코드와 함께 멈춘다. 단위 테스트 2건을 추가했다.
+
 ## 2026-12-09 — 최종 평가 테스트 도구와 질의 세트 초안
 
 - 평가 준비 작업 P1~P3를 추가했다. `scripts/acceptance_ships.py`는 해답 1호·2호의 30일 운항 기록과 RELI-02용 해답 3호를 결정적으로 만들고 앱 CII 도구로 기준값을 낸다(1호 3.3319 B 부합, 2호 5.3418 E 미달). `scripts/acceptance_run.py`는 케이스를 서버에 보내 응답 원문을 저장하고, `scripts/acceptance_score.py`는 1차 채점과 사람 검토 대상을 나눈다.
