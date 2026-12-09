@@ -26,6 +26,8 @@ import httpx
 
 
 VERSION = 'HAEDAP-CALCULATION-VERIFY-1'
+PUBLIC_TOOL_ERRORS = ('DATA_SOURCE_UNAVAILABLE', 'FAULT_INJECTED_TOOL_EXECUTION',
+                      'MODEL_UNKNOWN_TOOL', 'TOOL_INTERNAL_ERROR')
 CASES = (
     {'id': 'initial', 'question': '연료 100t, 배출계수 3.114, DWT 30000t, 거리 2000nm로 배출량과 참고 집약도를 계산해줘',
      'emission': 311.4, 'intensity': 5.19},
@@ -82,6 +84,14 @@ def _number(actual, expected):
 
 def check(case, answer, source=None):
     """Check only public calculation contracts, never guess from free-form text."""
+    if answer.get('status') == 'tool_failed':
+        # A saved failure is HTTP 200 even when the requested tool produced no result.
+        observed = {'status': 'tool_failed'}
+        failure = answer.get('toolFailure')
+        if isinstance(failure, dict) and failure.get('errorCode') in PUBLIC_TOOL_ERRORS:
+            observed['errorCode'] = failure['errorCode']
+        return ['TOOL_EXECUTION_FAILED'], observed
+
     errors = []
     runs = answer.get('toolRuns')
     runs = runs if isinstance(runs, list) else []

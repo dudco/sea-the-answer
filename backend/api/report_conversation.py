@@ -4,6 +4,8 @@ from copy import deepcopy
 from datetime import date, timedelta
 from uuid import uuid4
 
+from tools import calculation_context
+
 from . import question_requests as req, report_dialogue, report_events, report_plan
 from .question_intent import date_slots
 
@@ -496,7 +498,13 @@ def proposal(ctx,q,prior,requested,year,settings):
     if existing and not prior.get('reportDraft') and not prior.get('reportContext'):
         prior={**prior,'reportContext':existing}
     report_words=matches(REPORT+r'|(?:입항|출항|운항|정오|항차|당직).{0,12}(?:보고|서류|양식|서식|일보|일지)|서식.{0,12}(?:작성|부탁)|handover sheet|logbook',q)
-    contextual=bool(prior and matches(REUSE+r'|한\s*(?:장|부)|작성해|인계용|turn .{0,20} into|write it up',q))
+    # "그 계산" alone is a reuse cue, but a calculator edit needs no report plan.
+    # Explicit writing requests and an active draft still take precedence.
+    calculation_edit = calculation_context.REFERENCE.search(q) and calculation_context.CHANGE.search(q)
+    contextual = prior and (
+        matches(r'한\s*(?:장|부)|작성해|인계용|turn .{0,20} into|write it up', q)
+        or (matches(REUSE, q) and not calculation_edit)
+    )
     if not (requested or report_words or existing or contextual):
         return None,None
     if not existing and (prior.get('reportDraft') or prior.get('reportContext')) and not requested:
