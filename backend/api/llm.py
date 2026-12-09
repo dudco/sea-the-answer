@@ -63,10 +63,13 @@ def request_options(settings, *, planner=False):
     return options
 
 
-def _user_payload(question: str, evidence: list[dict]) -> str:
-    return json.dumps({"question": question, "evidence": [
+def _user_payload(question: str, evidence: list[dict], retired_titles: list[str] = ()) -> str:
+    payload = {"question": question, "evidence": [
         {"chunkId": item["id"], "title": item["title"], "text": item["text"]} for item in evidence
-    ]}, ensure_ascii=False)
+    ]}
+    if retired_titles:
+        payload["retiredDocuments"] = list(retired_titles)
+    return json.dumps(payload, ensure_ascii=False)
 
 
 def bound_evidence(question: str, evidence: list[dict], *, max_bytes: int = PAYLOAD_BYTE_BUDGET,
@@ -137,9 +140,10 @@ def validate_statements(answer: object, evidence: list[dict]) -> list[dict]:
 def grounded_response(question: str, evidence: list[dict], language: str, settings: LLMSettings,
                       *, client: httpx.Client | None = None, skill_instructions: str = "",
                       output_format: str = "text", timeout: float | None = None,
-                      diagnostics: dict | None = None) -> dict:
+                      diagnostics: dict | None = None, retired_titles: list[str] = ()) -> dict:
     if diagnostics is not None:
         diagnostics["modelCallAttempted"] = False
+    retired_titles = [t.strip()[:200] for t in retired_titles if isinstance(t, str) and t.strip()][:3]
     if timeout is None:timeout=settings.generation_timeout
     if (not isinstance(output_format, str) or output_format not in {"text", "table"} or isinstance(timeout, bool)
             or not isinstance(timeout, (int, float)) or not math.isfinite(timeout) or not 0 < timeout <= 90):
@@ -203,6 +207,16 @@ def grounded_response(question: str, evidence: list[dict], language: str, settin
               "not the input collection or API steps. Missing UI IDs or page metadata in this prompt "
               "do not make the supplied evidence insufficient. Return only the required JSON schema."
         )
+    if retired_titles:
+        instruction += (
+            "\nretiredDocuments lists documents the question names that are retired and deliberately absent "
+            "from evidence. Never present an answer as the content of a retired document "
+            "(for example, do not write that it says or records something). Describe what the supplied "
+            "current sources state instead; if they do not answer the question, return insufficient=true."
+        )
+        if language != "en":
+            instruction += (" retiredDocuments에 있는 폐기 문서를 주어나 출처로 쓰지 말고"
+                            "(예: '폐기 문서에서는 ~를 기록합니다' 금지), 제공된 현재 근거가 말하는 내용으로만 답하세요.")
     if output_format == "table":
         instruction += (
             "\nThe answer.table object contains exactly type='table', title, columns, rows. "
@@ -218,7 +232,7 @@ def grounded_response(question: str, evidence: list[dict], language: str, settin
         "model": settings.model, "stream": False,
         "messages": [
             {"role": "system", "content": instruction},
-            {"role": "user", "content": _user_payload(question, evidence)},
+            {"role": "user", "content": _user_payload(question, evidence, retired_titles)},
         ],
     }
     body.update(request_options(settings))

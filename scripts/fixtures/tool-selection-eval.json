@@ -424,5 +424,31 @@
     "reason": "realtime_position"
    }
   }
+ },
+ {
+  "id": "document-checklist-flow",
+  "question": "기관 담당자에게 검토를 요청하는 가상 점검표 흐름은?",
+  "expected": {
+   "tools": []
+  }
+ },
+ {
+  "id": "document-checklist-sample",
+  "question": "검색과 보고서 연결을 시험하기 위한 샘플 점검표 내용은?",
+  "expected": {
+   "tools": []
+  }
+ },
+ {
+  "id": "report-forms",
+  "question": "작성할 수 있는 보고서 양식 목록 보여줘",
+  "expected": {
+   "tools": [
+    "list_workspace_items"
+   ],
+   "args": {
+    "kind": "report_forms"
+   }
+  }
  }
 ]

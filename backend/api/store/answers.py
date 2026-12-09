@@ -132,8 +132,12 @@ class AnswerStore:
                 generation_started = monotonic()
                 diagnostics = {}
                 try:
+                    # Named retired documents are absent from evidence; tell the model so it does
+                    # not phrase the answer as coming from them (FUNC-06).
+                    named_retired = [m["title"] for m in retired_mentions or [] if m.get("reason") == "mentioned"]
+                    extra = {"retired_titles": named_retired} if named_retired else {}
                     result = self.grounded_response(question, evidence, language, output_format="table" if kind == "table" else "text",
-                                                    timeout=timeout, diagnostics=diagnostics)
+                                                    timeout=timeout, diagnostics=diagnostics, **extra)
                     statements = result["statements"]
                     presentation = result.get("presentation")
                     generation = "llm"
@@ -196,8 +200,10 @@ class AnswerStore:
         if operation_notice:
             answer["operationNotice"] = operation_notice
         retired = list(retired_mentions or [])
-        if status == "insufficient_evidence" and not evidence and task != "operations":
-            # Retired chunks are outside both indexes; read them only to point at them.
+        if status == "insufficient_evidence" and task != "operations":
+            # Hybrid search nearly always returns candidates, so "no answer" means no supported
+            # statement, not an empty candidate list. Retired chunks are outside both indexes;
+            # read them only to point at them.
             named = {item["document_id"] for item in retired}
             retired += retired_documents.keyword_matches(question, self.retired_candidates(user), named)
         retired_documents.annotate(answer, retired)
