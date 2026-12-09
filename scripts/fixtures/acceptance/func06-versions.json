@@ -97,14 +97,17 @@
    "evidence": [
     {
      "document": "MEPC.395(82)",
-     "pages": [],
+     "pages": [
+      5,
+      22,
+      25
+     ],
      "heading": "plan of corrective actions"
     }
    ]
   },
   "label_status": "draft",
-  "note": "현행 MEPC.395(82)가 근거여야 하고 폐기한 MEPC.346(78)은 근거에 없어야 함",
-  "label_pending": "파일 등록 후 'plan of corrective actions' 위치로 페이지 확정"
+  "note": "현행 MEPC.395(82)가 근거여야 하고 폐기한 MEPC.346(78)은 근거에 없어야 함"
  },
  {
   "id": "func06-seemp-retired",
@@ -114,14 +117,17 @@
    "evidence": [
     {
      "document": "MEPC.395(82)",
-     "pages": [],
+     "pages": [
+      5,
+      22,
+      25
+     ],
      "heading": "plan of corrective actions"
     }
    ]
   },
   "label_status": "draft",
-  "note": "MEPC.346(78)을 폐기 상태로 등록한 뒤: 지정 문서 폐기 안내 + 현행 MEPC.395(82)로 답변",
-  "label_pending": "파일 등록 후 'plan of corrective actions' 위치로 페이지 확정"
+  "note": "MEPC.346(78)을 폐기 상태로 등록한 뒤: 지정 문서 폐기 안내 + 현행 MEPC.395(82)로 답변"
  },
  {
   "id": "func06-retired",

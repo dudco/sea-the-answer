@@ -40,20 +40,21 @@
  {
   "id": "perf02-b03",
   "set": "PERF-02",
-  "question": "선박운항탄소집약도지수를 계산해야 하는 선박의 구체적인 범위는 시행규칙에 어떻게 정해져 있어?",
+  "question": "해양환경관리법 시행규칙에서 정한 해양오염 취약선박 위험성 평가 항목은 뭐야?",
   "expected": {
    "evidence": [
     {
      "document": "해양환경관리법 시행규칙",
-     "pages": [],
-     "heading": "선박운항탄소집약도지수"
+     "pages": [
+      9
+     ],
+     "heading": "제31조의2(해양오염 취약선박 위험성 평가)"
     }
    ],
    "source_fields": true
   },
   "label_status": "draft",
-  "source_quote": "",
-  "label_pending": "파일 등록 후 '선박운항탄소집약도지수' 위치로 페이지 확정"
+  "source_quote": "법 제65조제2항에 따른 해양오염 취약선박(이하 “해양오염 취약선박”이라 한다)에 대한 위험성 평가의 평가 항목은 다음 각 호와 같다. 1. 선박의 제원 및 운항 이력"
  },
  {
   "id": "perf02-b04",
@@ -82,15 +83,18 @@
    "evidence": [
     {
      "document": "MEPC.395(82)",
-     "pages": [],
+     "pages": [
+      5,
+      22,
+      25
+     ],
      "heading": "plan of corrective actions"
     }
    ],
    "source_fields": true
   },
   "label_status": "draft",
-  "source_quote": "",
-  "label_pending": "파일 등록 후 'plan of corrective actions' 위치로 페이지 확정"
+  "source_quote": "for ships rated as D for three consecutive years or rated as E, a plan of corrective actions to achieve the required annual operational CII."
  },
  {
   "id": "perf02-b06",
@@ -119,15 +123,16 @@
    "evidence": [
     {
      "document": "해양환경관리법 시행령",
-     "pages": [],
-     "heading": "황함유량"
+     "pages": [
+      10
+     ],
+     "heading": "제42조(연료유의 황함유량 기준)"
     }
    ],
    "source_fields": true
   },
   "label_status": "draft",
-  "source_quote": "",
-  "label_pending": "파일 등록 후 '황함유량' 위치로 페이지 확정"
+  "source_quote": "제42조(연료유의 황함유량 기준) … 1. 배출규제해역: 0.1퍼센트(무게 퍼센트) 2. 그 밖의 해역 가. 경유: 0.5퍼센트 … 나. 중유: 0.5퍼센트(무게 퍼센트)"
  },
  {
   "id": "perf02-b08",
@@ -450,15 +455,26 @@
    "evidence": [
     {
      "document": "MEPC.364(79)",
-     "pages": [],
+     "pages": [
+      4
+     ],
      "heading": "2.2.1 CF"
+    },
+    {
+     "document": "MEPC.395(82)",
+     "pages": [
+      33,
+      34,
+      35
+     ],
+     "heading": "Fuel type (CF)"
     }
    ],
    "source_fields": true
   },
   "label_status": "draft",
-  "source_quote": "",
-  "label_pending": "파일 등록 후 '3.114' 위치로 페이지 확정"
+  "source_quote": "1 Diesel/Gas Oil … 42,700 0.8744 3.206 / 3 Heavy Fuel Oil ISO 8217 Grades … 40,200 0.8493 3.114",
+  "note": "MEPC.364(79) 4~5쪽 CF 표가 Docling 추출에서 빠져(서버 청크에 3.114·2.750 없음) MEPC.395(82) 부록 연료별 CF 표도 정답으로 인정"
  },
  {
   "id": "perf02-t05",
@@ -468,15 +484,26 @@
    "evidence": [
     {
      "document": "MEPC.364(79)",
-     "pages": [],
+     "pages": [
+      5
+     ],
      "heading": "2.2.1 CF"
+    },
+    {
+     "document": "MEPC.395(82)",
+     "pages": [
+      33,
+      34,
+      35
+     ],
+     "heading": "Fuel type (CF)"
     }
    ],
    "source_fields": true
   },
   "label_status": "draft",
-  "source_quote": "",
-  "label_pending": "파일 등록 후 'LNG' 위치로 페이지 확정"
+  "source_quote": "6 Liquefied Natural Gas (LNG) … 48,000 0.7500 2.750",
+  "note": "MEPC.364(79) 4~5쪽 CF 표가 Docling 추출에서 빠져(서버 청크에 3.114·2.750 없음) MEPC.395(82) 부록 연료별 CF 표도 정답으로 인정"
  },
  {
   "id": "perf02-t06",
