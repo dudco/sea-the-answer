@@ -1,0 +1,166 @@
+[
+ {
+  "id": "perf04-doc-01",
+  "set": "PERF-04/일반",
+  "question": "선박을 최초로 항해에 사용할 때 받아야 하는 선박안전법상 검사는?",
+  "expected": {},
+  "label_status": "draft"
+ },
+ {
+  "id": "perf04-doc-02",
+  "set": "PERF-04/일반",
+  "question": "선박안전법에서 정기검사와 정기검사 사이에 받는 검사는 무엇이고 종류는?",
+  "expected": {},
+  "label_status": "draft"
+ },
+ {
+  "id": "perf04-doc-03",
+  "set": "PERF-04/일반",
+  "question": "정기검사 전에 임시로 선박을 항해에 쓰려면 어떤 검사를 받아야 해?",
+  "expected": {},
+  "label_status": "draft"
+ },
+ {
+  "id": "perf04-doc-04",
+  "set": "PERF-04/일반",
+  "question": "선박안전법상 복원성 유지 의무는 누구에게 있어?",
+  "expected": {},
+  "label_status": "draft"
+ },
+ {
+  "id": "perf04-doc-05",
+  "set": "PERF-04/일반",
+  "question": "선박위치발신장치를 설치해야 하는 이유와 근거 조항은?",
+  "expected": {},
+  "label_status": "draft"
+ },
+ {
+  "id": "perf04-doc-06",
+  "set": "PERF-04/일반",
+  "question": "해기사 면허의 유효기간은 몇 년이야?",
+  "expected": {},
+  "label_status": "draft"
+ },
+ {
+  "id": "perf04-doc-07",
+  "set": "PERF-04/일반",
+  "question": "해기사 보수교육은 어떤 목적으로 실시돼?",
+  "expected": {},
+  "label_status": "draft"
+ },
+ {
+  "id": "perf04-doc-08",
+  "set": "PERF-04/일반",
+  "question": "해상교통안전법에서 안전한 속력을 정할 때 고려할 사항은?",
+  "expected": {},
+  "label_status": "draft"
+ },
+ {
+  "id": "perf04-doc-09",
+  "set": "PERF-04/일반",
+  "question": "두 동력선이 마주치는 상태에서는 어느 쪽으로 침로를 바꿔야 해?",
+  "expected": {},
+  "label_status": "draft"
+ },
+ {
+  "id": "perf04-doc-10",
+  "set": "PERF-04/일반",
+  "question": "선박 연료유의 황함유량 기준은 어느 법 어느 조항에 있어?",
+  "expected": {},
+  "label_status": "draft"
+ },
+ {
+  "id": "perf04-ops-01",
+  "set": "PERF-04/일반",
+  "question": "해답 1호 2026년 10월 1일부터 10일까지 항해거리 합계 알려줘",
+  "expected": {},
+  "label_status": "draft"
+ },
+ {
+  "id": "perf04-ops-02",
+  "set": "PERF-04/일반",
+  "question": "해답 2호 2026년 10월 연료 사용량 합계는?",
+  "expected": {},
+  "label_status": "draft"
+ },
+ {
+  "id": "perf04-ops-03",
+  "set": "PERF-04/일반",
+  "question": "해답 1호의 마지막 기록 위치 알려줘",
+  "expected": {},
+  "label_status": "draft"
+ },
+ {
+  "id": "perf04-ops-04",
+  "set": "PERF-04/일반",
+  "question": "해답 2호 2026년 10월 15일 기록의 속력과 위치는?",
+  "expected": {},
+  "label_status": "draft"
+ },
+ {
+  "id": "perf04-ops-05",
+  "set": "PERF-04/일반",
+  "question": "해답 1호 2026년 10월 평균 속력은?",
+  "expected": {},
+  "label_status": "draft"
+ },
+ {
+  "id": "perf04-ops-06",
+  "set": "PERF-04/일반",
+  "question": "해답 2호의 현재 항차는?",
+  "expected": {},
+  "label_status": "draft"
+ },
+ {
+  "id": "perf04-ops-07",
+  "set": "PERF-04/일반",
+  "question": "지금 어떤 해사 자료를 쓸 수 있어?",
+  "expected": {},
+  "label_status": "draft"
+ },
+ {
+  "id": "perf04-ops-08",
+  "set": "PERF-04/일반",
+  "question": "해답 1호 2026년 10월 운항 기록 목록 보여줘",
+  "expected": {},
+  "label_status": "draft"
+ },
+ {
+  "id": "perf04-ops-09",
+  "set": "PERF-04/일반",
+  "question": "해답 2호 2026년 10월 21일부터 30일까지 항해거리 합계는?",
+  "expected": {},
+  "label_status": "draft"
+ },
+ {
+  "id": "perf04-ops-10",
+  "set": "PERF-04/일반",
+  "question": "해답 1호 2026년 10월 연료 사용량 합계는?",
+  "expected": {},
+  "label_status": "draft"
+ },
+ {
+  "id": "perf04-complex-1",
+  "set": "PERF-04/복잡",
+  "question": "해답 2호의 2026년 10월 CO₂ 배출량을 계산하고, CII 참고 등급과 그 근거가 되는 감축계수·등급 경계 규정을 함께 설명해줘",
+  "expected": {},
+  "label_status": "draft",
+  "note": "브라우저에서 입력하고 15초·30초 화면 캡처"
+ },
+ {
+  "id": "perf04-complex-2",
+  "set": "PERF-04/복잡",
+  "question": "해답 1호와 해답 2호의 2026년 10월 연료 사용량을 비교하고, 해양환경관리법상 연료유 황함유량 기준 조항도 알려줘",
+  "expected": {},
+  "label_status": "draft",
+  "note": "브라우저에서 입력하고 15초·30초 화면 캡처"
+ },
+ {
+  "id": "perf04-complex-3",
+  "set": "PERF-04/복잡",
+  "question": "해답 1호의 2026년 10월 운항 실적을 요약하고 CII 기준선(MEPC.353) 파라미터로 기준선 값이 어떻게 나오는지 설명해줘",
+  "expected": {},
+  "label_status": "draft",
+  "note": "브라우저에서 입력하고 15초·30초 화면 캡처"
+ }
+]

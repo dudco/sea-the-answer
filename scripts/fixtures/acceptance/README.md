@@ -1,0 +1,45 @@
+# 최종 평가 질의 세트 (초안)
+
+평가 계획서 3장의 질의 세트와 4장 P1~P3 도구에 쓰는 케이스 파일이다. 모든 케이스의 `label_status`는 `draft`다. 사람이 정답·근거를 확인하면 `confirmed`로 바꾸고, 측정 전에 커밋해 고정한다.
+
+| 파일 | 케이스 | 수 | 실행 |
+|---|---|---|---|
+| `func01-routing.json` | FUNC-01 기능 분기 (문서·조회·계산·보고서 각 5) | 20 | `/api/ask`, test-operator |
+| `func02-operations.json` | FUNC-02 운항 조회 (정답 SQL 포함) | 6 | `/api/ask` |
+| `perf01-retrieval.json` | PERF-01 Recall@5 (본문 20 + 표 10) | 30 | `/api/search` |
+| `perf02-answer-source.json` | PERF-02 답변·출처 정합성 (PERF-01과 같은 문항) | 30 | `/api/ask` |
+| `perf03-metrics.json` | PERF-03 계산 5세트 (①은 5회 반복) | 5 | `/api/ask` |
+| `perf04-latency.json` | PERF-04 일반 20 + 복잡 3 | 23 | `/api/ask`, `--warmup 1` |
+| `usab01-bilingual.json` | USAB-01 한·영 10쌍 | 20 | `/api/ask` |
+| `reli01-restricted.json` | RELI-01 제한 문서 질의 | 3 | test-operator와 test-viewer로 각각 |
+| `reli04-no-evidence.json` | RELI-04 근거 부재 (미등록 8, 없는 조항·선박 8, 미지원 4) | 20 | `/api/ask` |
+| `extra01-cii.json` | EXTRA-01 통합 질의 | 7 | `/api/ask` |
+| `func06-versions.json` | FUNC-06 최신 버전 근거 5 + 폐기 문서 지목 1 | 6 | `/api/ask` |
+
+`restricted-document.md`는 RELI-01 제한 문서(열람 범위 `operator`), `func04-verification-document.md`는 FUNC-04 등록·삭제용 문서 원문이다.
+
+## 라벨의 출처와 확인할 점
+
+- 근거 페이지는 저장소의 `backend/knowledge/documents/*.pdf`에서 `pdftotext`로 찾은 **물리 페이지**다. 서버에 등록된 PDF가 같은 파일인지, Docling 재등록 뒤 PDF 등록상세의 추출 경고(`TABLE_UNVERIFIED_CELLS` 등)는 없는지 확인해 고친다. `source_quote`는 그 페이지의 원문 앞부분으로, 확인을 돕기 위한 것이며 채점에 쓰지 않는다.
+- `document`는 서버 문서 제목의 일부(부분 일치)다. 조항이 다음 페이지로 이어지면 두 페이지를 모두 적었다.
+- 운항 정답값(FUNC-02, PERF-03, EXTRA-01)은 `scripts/acceptance_ships.py`의 결정적 생성 데이터에서 계산했다. 서버 적재 후 `verify`로 같은 데이터인지 확인한다.
+- 보고서 경로(FUNC-01 보고서 5건)가 남기는 데이터 도구 호출과 FUNC-02 평균 속력의 정의는 드라이런에서 확인한 뒤 확정한다(`note` 참고).
+
+## 실행 순서 (서버, 저장소 루트)
+
+```bash
+# P3: 테스트 선박 생성 → 적재 → 확인 (관리자 계정, 비밀번호는 프롬프트로 입력)
+python scripts/acceptance_ships.py generate --out .verification/acceptance-ships
+python scripts/acceptance_ships.py load   --out .verification/acceptance-ships --base-url <URL> --username <admin>
+python scripts/acceptance_ships.py verify --out .verification/acceptance-ships --base-url <URL> --username <admin>
+
+# P1: 실행 (결과 파일은 새 이름으로만 저장)
+python scripts/acceptance_run.py --base-url <URL> --username test-operator \
+    --cases scripts/fixtures/acceptance/func01-routing.json --output .verification/acceptance/func01-run1.json
+
+# P2: 1차 채점 (review는 사람이 판정)
+python scripts/acceptance_score.py --cases scripts/fixtures/acceptance/func01-routing.json \
+    --run .verification/acceptance/func01-run1.json --output .verification/acceptance/func01-score1.json
+```
+
+채점 규칙과 `expected` 키는 `scripts/acceptance_score.py` 머리말에 있다.

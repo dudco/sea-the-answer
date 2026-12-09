@@ -1,0 +1,212 @@
+[
+ {
+  "id": "func01-doc-1",
+  "set": "FUNC-01/문서",
+  "question": "해기사 면허의 유효기간은 몇 년이야?",
+  "expected": {
+   "tools": []
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "func01-doc-2",
+  "set": "FUNC-01/문서",
+  "question": "CII 등급 A부터 E는 각각 어떤 성능 수준을 뜻해?",
+  "expected": {
+   "tools": []
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "func01-doc-3",
+  "set": "FUNC-01/문서",
+  "question": "두 동력선이 마주치는 상태에서는 어느 쪽으로 침로를 바꿔야 해?",
+  "expected": {
+   "tools": []
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "func01-doc-4",
+  "set": "FUNC-01/문서",
+  "question": "선박 연료유의 황함유량 기준은 어느 법 어느 조항에 있어?",
+  "expected": {
+   "tools": []
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "func01-doc-5",
+  "set": "FUNC-01/문서",
+  "question": "벌크선 CII 기준선 파라미터 a와 c 값은?",
+  "expected": {
+   "tools": []
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "func01-ops-1",
+  "set": "FUNC-01/조회",
+  "question": "해답 1호 2026년 10월 1일부터 10일까지 항해거리 합계 알려줘",
+  "expected": {
+   "tools": [
+    "summarize_operations"
+   ]
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "func01-ops-2",
+  "set": "FUNC-01/조회",
+  "question": "해답 2호 2026년 10월 연료 사용량 합계는?",
+  "expected": {
+   "tools": [
+    "summarize_operations"
+   ]
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "func01-ops-3",
+  "set": "FUNC-01/조회",
+  "question": "해답 2호의 마지막 기록 위치 알려줘",
+  "expected": {
+   "tools": [
+    "get_last_recorded_position"
+   ]
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "func01-ops-4",
+  "set": "FUNC-01/조회",
+  "question": "해답 1호 2026년 10월 운항 기록 목록 보여줘",
+  "expected": {
+   "tools": [
+    "summarize_operations"
+   ]
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "func01-ops-5",
+  "set": "FUNC-01/조회",
+  "question": "지금 어떤 해사 자료를 쓸 수 있어?",
+  "expected": {
+   "tools": [
+    "get_dataset_status"
+   ]
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "func01-calc-1",
+  "set": "FUNC-01/계산",
+  "question": "연료 100톤, 배출계수 3.114, DWT 30000, 거리 2000해리로 배출량 계산해줘",
+  "expected": {
+   "tools": [
+    "calculate_emissions"
+   ]
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "func01-calc-2",
+  "set": "FUNC-01/계산",
+  "question": "해답 1호 2026년 10월 CII 등급 알려줘",
+  "expected": {
+   "tools": [
+    "assess_cii_reference_rating"
+   ]
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "func01-calc-3",
+  "set": "FUNC-01/계산",
+  "question": "해답 2호 2026년 10월 운항 기록으로 CII 기준을 충족하는지 확인해줘",
+  "expected": {
+   "tools": [
+    "assess_cii_reference_rating"
+   ]
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "func01-calc-4",
+  "set": "FUNC-01/계산",
+  "question": "해답 1호와 해답 2호의 2026년 10월 CII 등급과 부합 여부를 비교해줘",
+  "expected": {
+   "tools": [
+    "assess_cii_reference_rating"
+   ]
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "func01-calc-5",
+  "set": "FUNC-01/계산",
+  "question": "해답 1호 2026년 10월 1일부터 10일까지 CII 참고 등급은?",
+  "expected": {
+   "tools": [
+    "assess_cii_reference_rating"
+   ]
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "func01-report-1",
+  "set": "FUNC-01/보고서",
+  "question": "해답 1호 2026-10-30 일일 운항 보고서 작성해줘",
+  "expected": {
+   "tools": [],
+   "report_draft": true
+  },
+  "label_status": "draft",
+  "note": "보고서 경로가 남기는 데이터 도구 호출은 드라이런에서 확인한 뒤 tools를 확정"
+ },
+ {
+  "id": "func01-report-2",
+  "set": "FUNC-01/보고서",
+  "question": "해답 1호 10월 1일~30일 연료 사용·CO₂ 배출량 검토 보고서 작성해줘",
+  "expected": {
+   "tools": [],
+   "report_draft": true
+  },
+  "label_status": "draft",
+  "note": "보고서 경로가 남기는 데이터 도구 호출은 드라이런에서 확인한 뒤 tools를 확정"
+ },
+ {
+  "id": "func01-report-3",
+  "set": "FUNC-01/보고서",
+  "question": "해답 2호 2026년 10월 항차·기간 운항 실적 보고서 만들어줘",
+  "expected": {
+   "tools": [],
+   "report_draft": true
+  },
+  "label_status": "draft",
+  "note": "보고서 경로가 남기는 데이터 도구 호출은 드라이런에서 확인한 뒤 tools를 확정"
+ },
+ {
+  "id": "func01-report-4",
+  "set": "FUNC-01/보고서",
+  "question": "해답 2호 2026-10-30 입항 보고서 초안 써줘",
+  "expected": {
+   "tools": [],
+   "report_draft": true
+  },
+  "label_status": "draft",
+  "note": "보고서 경로가 남기는 데이터 도구 호출은 드라이런에서 확인한 뒤 tools를 확정"
+ },
+ {
+  "id": "func01-report-5",
+  "set": "FUNC-01/보고서",
+  "question": "해답 1호 2026-10-01 출항 보고서 작성해줘",
+  "expected": {
+   "tools": [],
+   "report_draft": true
+  },
+  "label_status": "draft",
+  "note": "보고서 경로가 남기는 데이터 도구 호출은 드라이런에서 확인한 뒤 tools를 확정"
+ }
+]

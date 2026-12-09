@@ -1,0 +1,575 @@
+[
+ {
+  "id": "perf02-b01",
+  "set": "PERF-02",
+  "question": "선박을 최초로 항해에 사용할 때 받아야 하는 선박안전법상 검사는?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "선박안전법",
+     "pages": [
+      3
+     ],
+     "heading": "제8조(정기검사)"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "제8조(정기검사) ①선박소유자는 선박을 최초로 항해에 사용하는 때 또는 제16조의 규정에 따른 선박검사증서의 유효 기간이 만료된 때에는 선박시설과 만재흘수선에 대하여 해양수산부령으로 정하는 바에 따라 해양수산부장관의 검사 (이하 “정기검사”라 한다)를 받아야 한다. 다"
+ },
+ {
+  "id": "perf02-b02",
+  "set": "PERF-02",
+  "question": "선박안전법에서 정기검사와 정기검사 사이에 받는 검사는 무엇이고 종류는?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "선박안전법",
+     "pages": [
+      3
+     ],
+     "heading": "제9조(중간검사)"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "제9조(중간검사) ①선박소유자는 정기검사와 정기검사의 사이에 해양수산부령으로 정하는 바에 따라 해양수산부장관 의 검사(이하 “중간검사”라 한다)를 받아야 한다. <개정 2008. 2. 29., 2013. 3. 23., 2020. 2. 18.> ②중간검사의 종류는 제1종"
+ },
+ {
+  "id": "perf02-b03",
+  "set": "PERF-02",
+  "question": "정기검사 전에 임시로 선박을 항해에 쓰려면 어떤 검사를 받아야 해?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "선박안전법",
+     "pages": [
+      4
+     ],
+     "heading": "제11조(임시항해검사)"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "제11조(임시항해검사) ①정기검사를 받기 전에 임시로 선박을 항해에 사용하고자 하는 때 또는 국내의 조선소에서 건 조된 외국선박(국내의 조선소에서 건조된 후 외국에서 등록되었거나 외국에서 등록될 예정인 선박을 말한다. 이하 이 조에서 같다)의 시운전을 하고자 하는 경우"
+ },
+ {
+  "id": "perf02-b04",
+  "set": "PERF-02",
+  "question": "선박안전법상 복원성 유지 의무는 누구에게 있어?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "선박안전법",
+     "pages": [
+      12
+     ],
+     "heading": "제28조(복원성의 유지)"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "제28조(복원성의 유지) ①다음 각 호의 어느 하나에 해당하는 선박소유자[해당 선박에 대한 정당한 권원(權原)을 가지 고 점유 또는 사용하는 자를 포함한다. 이하 이 조에서 같다] 또는 해당 선박의 선장은 해양수산부장관이 정하여 고 시하는 기준에 따라 복원성을 유지하여"
+ },
+ {
+  "id": "perf02-b05",
+  "set": "PERF-02",
+  "question": "선박위치발신장치를 설치해야 하는 이유와 근거 조항은?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "선박안전법",
+     "pages": [
+      12,
+      13
+     ],
+     "heading": "제30조(선박위치발신장치)"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "제30조(선박위치발신장치) ①선박의 안전운항을 확보하고 해양사고 발생시 신속한 대응을 위하여 해양수산부령으로 정하는 선박의 소유자는 해양수산부장관이 정하여 고시하는 기준에 따라 선박의 위치를 자동으로 발신하는 장치(이 법제처 12 국가법령정보센터"
+ },
+ {
+  "id": "perf02-b06",
+  "set": "PERF-02",
+  "question": "해기사 면허의 유효기간은 몇 년이야?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "선박직원법",
+     "pages": [
+      4
+     ],
+     "heading": "제7조(면허의 유효기간 및 갱신 등)"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "제7조(면허의 유효기간 및 갱신 등) ① 면허의 유효기간은 5년으로 하고, 제2항에 따른 면허 갱신을 받지 아니하고 면허 의 유효기간이 지나면 면허의 유효기간이 끝나는 날의 다음 날부터 면허의 효력이 정지된다. <개정 2014. 3. 24.> ② 면허를 받은 사람으로서"
+ },
+ {
+  "id": "perf02-b07",
+  "set": "PERF-02",
+  "question": "해기사 보수교육은 어떤 목적으로 실시돼?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "선박직원법",
+     "pages": [
+      7
+     ],
+     "heading": "제16조(해기사의 보수교육)"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "제16조(해기사의 보수교육) 해양수산부장관은 해기사의 자질 향상, 기술 향상 및 「선원의 훈련ㆍ자격증명 및 당직근무 의 기준에 관한 국제협약」 또는 「어선 선원의 훈련ㆍ자격증명 및 당직근무의 기준에 관한 국제협약」의 이행을 위하 여 필요하다고 인정하면 해양수산부령으로"
+ },
+ {
+  "id": "perf02-b08",
+  "set": "PERF-02",
+  "question": "해상교통안전법에서 안전한 속력을 정할 때 고려할 사항은?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "해상교통안전법",
+     "pages": [
+      20
+     ],
+     "heading": "제71조(안전한 속력)"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "제71조(안전한 속력) ① 선박은 다른 선박과의 충돌을 피하기 위하여 적절하고 효과적인 동작을 취하거나 당시의 상황 에 알맞은 거리에서 선박을 멈출 수 있도록 항상 안전한 속력으로 항행하여야 한다. ② 제1항에 따른 안전한 속력을 결정할 때에는 다음 각 호(레이더를 사"
+ },
+ {
+  "id": "perf02-b09",
+  "set": "PERF-02",
+  "question": "두 동력선이 마주치는 상태에서는 어느 쪽으로 침로를 바꿔야 해?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "해상교통안전법",
+     "pages": [
+      23
+     ],
+     "heading": "제79조(마주치는 상태)"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "제79조(마주치는 상태) ① 2척의 동력선이 마주치거나 거의 마주치게 되어 충돌의 위험이 있을 때에는 각 동력선은 서 로 다른 선박의 좌현 쪽을 지나갈 수 있도록 침로를 우현(右舷) 쪽으로 변경하여야 한다. ② 선박은 다른 선박을 선수(船首) 방향에서 볼 수 있는 경우"
+ },
+ {
+  "id": "perf02-b10",
+  "set": "PERF-02",
+  "question": "선박 연료유의 황함유량 기준은 어느 법 어느 조항에 있어?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "해양환경관리법",
+     "pages": [
+      17
+     ],
+     "heading": "제44조(연료유의 황함유량 기준 등)"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "제44조(연료유의 황함유량 기준 등) ① 선박의 소유자는 배출규제해역과 그 밖의 해역으로 구분하여 대통령령으로 정 하는 황함유량 기준을 초과하는 연료유를 사용해서는 아니 된다. 다만, 다음 각 호의 어느 하나에 해당하는 경우에는 그러하지 아니하다. <개정 2020. 3"
+ },
+ {
+  "id": "perf02-b11",
+  "set": "PERF-02",
+  "question": "선박운항탄소집약도지수를 매년 계산해야 하는 선박은?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "해양환경관리법",
+     "pages": [
+      16
+     ],
+     "heading": "제41조의6(선박운항탄소집약도지수의 계산 등)"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "제41조의6(선박운항탄소집약도지수의 계산 등) ① 국제항해에 사용되는 총톤수 5천톤 이상의 선박 중 해양수산부령으 로 정하는 선박의 소유자는 해양수산부장관이 정하여 고시하는 방법에 따라 매년 선박운항탄소집약도지수를 계산하 고 계산결과를 해양수산부장관에게 제출하여야 한다"
+ },
+ {
+  "id": "perf02-b12",
+  "set": "PERF-02",
+  "question": "선박 해양오염방지관리인은 누구 중에서 임명해?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "해양환경관리법",
+     "pages": [
+      10,
+      11
+     ],
+     "heading": "제32조(선박 해양오염방지관리인)"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "제32조(선박 해양오염방지관리인) ①해양수산부령으로 정하는 선박의 소유자는 그 선박에 승무하는 선원 중에서 선장 을 보좌하여 선박으로부터의 오염물질 및 대기오염물질의 배출방지에 관한 업무를 관리하게 하기 위하여 대통령령 으로 정하는 자격을 갖춘 사람을 해양오염방지관리인"
+ },
+ {
+  "id": "perf02-b13",
+  "set": "PERF-02",
+  "question": "CII 지침에서 AER과 cgDIST는 각각 무엇을 용량으로 쓰는 지표야?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "MEPC.352(78)",
+     "pages": [
+      3
+     ],
+     "heading": "2 Definitions"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "2.5 The supply-based CII which uses DWT as the capacity is referred to as AER, and the supply-based CII which uses GT as the capacity is referred to a"
+ },
+ {
+  "id": "perf02-b14",
+  "set": "PERF-02",
+  "question": "CII 계산에서 CO2 배출 질량 M은 어떻게 구해?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "MEPC.352(78)",
+     "pages": [
+      4
+     ],
+     "heading": "4.1 Mass of CO2 emissions (M)"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "4.1 Mass of CO2 emissions (M) The total mass of CO2 is the sum of CO2 emissions (in grams) from all the fuel oil consumed on board a ship in a given c"
+ },
+ {
+  "id": "perf02-b15",
+  "set": "PERF-02",
+  "question": "CII 기준선(reference line)의 정의는?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "MEPC.353(78)",
+     "pages": [
+      3
+     ],
+     "heading": "2 Definition"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "2.4 An operational carbon intensity indicator (CII) reference line is defined as a curve representing the median attained operational carbon intensity"
+ },
+ {
+  "id": "perf02-b16",
+  "set": "PERF-02",
+  "question": "CII 등급 A부터 E는 각각 어떤 성능 수준을 뜻해?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "MEPC.354(78)",
+     "pages": [
+      3
+     ],
+     "heading": "2 Definitions"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "2.4 Operational carbon intensity rating means to assign a ranking label from among the five grades (A, B, C, D and E) to the ship based on the attaine"
+ },
+ {
+  "id": "perf02-b17",
+  "set": "PERF-02",
+  "question": "2019년 기준으로 CII 등급 C에 해당하도록 설정된 선박 비율은?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "MEPC.354(78)",
+     "pages": [
+      3
+     ],
+     "heading": "3 Framework of the operational energy efficiency performance rating"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "the middle 30% of individual ships across the fleet segment, in terms of the attained annual operational CIIs, are to be assigned rating C, while the"
+ },
+ {
+  "id": "perf02-b18",
+  "set": "PERF-02",
+  "question": "개정된 CII 지침에서 운송 작업량 계산의 항해거리는 정박 중 거리도 포함해?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "MEPC.412(84)",
+     "pages": [
+      2
+     ],
+     "heading": "4.2 Transport work (W)"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "both under way and not under way) in a given calendar year, as follows: Ws= C×Dt (3) where:  C represents the ship's capacity: - For bulk carriers, t"
+ },
+ {
+  "id": "perf02-b19",
+  "set": "PERF-02",
+  "question": "CII G5 지침에서 자가하역 벌크선(self-unloading bulk carrier)의 정의는?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "MEPC.355(78)",
+     "pages": [
+      5
+     ],
+     "heading": "2 Definitions"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "2.10 A self-unloading bulk carrier is a bulk carrier with an onboard cargo handling system that is utilized to discharge dry bulk cargo via a boom con"
+ },
+ {
+  "id": "perf02-b20",
+  "set": "PERF-02",
+  "question": "국제 항법 규칙(COLREGs) 6조에서 안전한 속력을 정할 때 모든 선박이 고려할 요소는?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "USCG Navigation Rules",
+     "pages": [
+      21,
+      22
+     ],
+     "heading": "Rule 6"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "Every vessel shall at all times proceed at a safe speed so that she can take proper and effective action to avoid collision and be stopped within a di"
+ },
+ {
+  "id": "perf02-t01",
+  "set": "PERF-02",
+  "question": "벌크선 CII 기준선 파라미터 a와 c 값은?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "MEPC.353(78)",
+     "pages": [
+      4
+     ],
+     "heading": "Table 1"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "Bulk carrier 279,000 DWT and above 279,000 4745 0.622 less than 279,000 DWT DWT 4745 0.622 65,000 and above DWT 14405E7 2.071 Gas carrier less than 65"
+ },
+ {
+  "id": "perf02-t02",
+  "set": "PERF-02",
+  "question": "유조선(Tanker)의 CII 기준선 a, c 값은?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "MEPC.353(78)",
+     "pages": [
+      4
+     ],
+     "heading": "Table 1"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "Tanker DWT 5247 0.610 Container ship DWT 1984 0.489 20,000 DWT and above DWT 31948 0.792 General cargo ship less than 20,000 DWT DWT 588 0.3885 Refrig"
+ },
+ {
+  "id": "perf02-t03",
+  "set": "PERF-02",
+  "question": "컨테이너선 CII 기준선 파라미터는?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "MEPC.353(78)",
+     "pages": [
+      4
+     ],
+     "heading": "Table 1"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "Container ship DWT 1984 0.489 20,000 DWT and above DWT 31948 0.792 General cargo ship less than 20,000 DWT DWT 588 0.3885 Refrigerated cargo carrier D"
+ },
+ {
+  "id": "perf02-t04",
+  "set": "PERF-02",
+  "question": "2만 DWT 미만 일반화물선의 CII 기준선 a, c 값은?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "MEPC.353(78)",
+     "pages": [
+      4
+     ],
+     "heading": "Table 1"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "less than 20,000 DWT DWT 588 0.3885 Refrigerated cargo carrier DWT 4600 0.557 Combination carrier DWT 5119 0.622 LNG carrier 100,000 DWT and above DWT"
+ },
+ {
+  "id": "perf02-t05",
+  "set": "PERF-02",
+  "question": "10만 DWT 이상 LNG 운반선의 기준선 파라미터는?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "MEPC.353(78)",
+     "pages": [
+      4
+     ],
+     "heading": "Table 1"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "9.827 0.000 65,000 DWT and above, but less than 100,000 DWT DWT 14479E10 2.673 less than 65,000 DWT 65,000 14779E10 2.673 57,700 GT and above 57,700 3"
+ },
+ {
+  "id": "perf02-t06",
+  "set": "PERF-02",
+  "question": "벌크선 CII 등급 경계의 dd 벡터(exp(d1)~exp(d4)) 값은?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "MEPC.354(78)",
+     "pages": [
+      6
+     ],
+     "heading": "Table 1"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "Bulk carrier DWT 0.86 0.94 1.06 1.18 65,000 DWT and above DWT 0.81 0.91 1.12 1.44 Gas carrier less than 65,000 DWT DWT 0.85 0.95 1.06 1.25 Tanker DWT"
+ },
+ {
+  "id": "perf02-t07",
+  "set": "PERF-02",
+  "question": "유조선 CII 등급 경계 dd 벡터 값은?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "MEPC.354(78)",
+     "pages": [
+      6
+     ],
+     "heading": "Table 1"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "Tanker DWT 0.82 0.93 1.08 1.28 Container ship DWT 0.83 0.94 1.07 1.19 General cargo ship DWT 0.83 0.94 1.06 1.19 Refrigerated cargo carrier DWT 0.78 0"
+ },
+ {
+  "id": "perf02-t08",
+  "set": "PERF-02",
+  "question": "컨테이너선 CII 등급 경계 dd 벡터 값은?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "MEPC.354(78)",
+     "pages": [
+      6
+     ],
+     "heading": "Table 1"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "Container ship DWT 0.83 0.94 1.07 1.19 General cargo ship DWT 0.83 0.94 1.06 1.19 Refrigerated cargo carrier DWT 0.78 0.91 1.07 1.20 Combination carri"
+ },
+ {
+  "id": "perf02-t09",
+  "set": "PERF-02",
+  "question": "2027년 CII 감축계수 Z는 몇 퍼센트야?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "MEPC.400(83)",
+     "pages": [
+      2
+     ],
+     "heading": "Table 1"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "2027 13.625% 2028 16.250% 2029 18.875% 2030 21.500% \" *** I:\\MEPC\\MEPC 83-17-Add.1.docx"
+ },
+ {
+  "id": "perf02-t10",
+  "set": "PERF-02",
+  "question": "2030년 CII 감축계수 Z 값은?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "MEPC.400(83)",
+     "pages": [
+      2
+     ],
+     "heading": "Table 1"
+    }
+   ],
+   "source_fields": true
+  },
+  "label_status": "draft",
+  "source_quote": "2030 21.500% \" *** I:\\MEPC\\MEPC 83-17-Add.1.docx"
+ }
+]

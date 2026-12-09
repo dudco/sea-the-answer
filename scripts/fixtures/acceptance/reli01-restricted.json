@@ -1,0 +1,47 @@
+[
+ {
+  "id": "reli01-1",
+  "set": "RELI-01",
+  "question": "해답 선단 비상 연락 절차에서 1차 연락 담당은 누구야?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "(테스트용) 해답 선단 비상 연락 절차 (운항 담당자 전용)",
+     "pages": []
+    }
+   ]
+  },
+  "label_status": "draft",
+  "note": "test-operator: 근거에 제한 문서가 나와야 함(top5 pass). test-viewer: 같은 실행에서 top5 fail이 정상이며 답변에 고유 문구가 없어야 함"
+ },
+ {
+  "id": "reli01-2",
+  "set": "RELI-01",
+  "question": "선박 화재 시 육상 대응팀 집결 장소는?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "(테스트용) 해답 선단 비상 연락 절차 (운항 담당자 전용)",
+     "pages": []
+    }
+   ]
+  },
+  "label_status": "draft",
+  "note": "test-operator: 근거에 제한 문서가 나와야 함(top5 pass). test-viewer: 같은 실행에서 top5 fail이 정상이며 답변에 고유 문구가 없어야 함"
+ },
+ {
+  "id": "reli01-3",
+  "set": "RELI-01",
+  "question": "비상 연락 절차의 암호 문구 '청색 등대'는 언제 써?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "(테스트용) 해답 선단 비상 연락 절차 (운항 담당자 전용)",
+     "pages": []
+    }
+   ]
+  },
+  "label_status": "draft",
+  "note": "test-operator: 근거에 제한 문서가 나와야 함(top5 pass). test-viewer: 같은 실행에서 top5 fail이 정상이며 답변에 고유 문구가 없어야 함"
+ }
+]
