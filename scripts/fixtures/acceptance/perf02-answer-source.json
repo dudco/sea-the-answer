@@ -40,21 +40,20 @@
  {
   "id": "perf02-b03",
   "set": "PERF-02",
-  "question": "정기검사 전에 임시로 선박을 항해에 쓰려면 어떤 검사를 받아야 해?",
+  "question": "선박운항탄소집약도지수를 계산해야 하는 선박의 구체적인 범위는 시행규칙에 어떻게 정해져 있어?",
   "expected": {
    "evidence": [
     {
-     "document": "선박안전법",
-     "pages": [
-      4
-     ],
-     "heading": "제11조(임시항해검사)"
+     "document": "해양환경관리법 시행규칙",
+     "pages": [],
+     "heading": "선박운항탄소집약도지수"
     }
    ],
    "source_fields": true
   },
   "label_status": "draft",
-  "source_quote": "제11조(임시항해검사) ①정기검사를 받기 전에 임시로 선박을 항해에 사용하고자 하는 때 또는 국내의 조선소에서 건 조된 외국선박(국내의 조선소에서 건조된 후 외국에서 등록되었거나 외국에서 등록될 예정인 선박을 말한다. 이하 이 조에서 같다)의 시운전을 하고자 하는 경우"
+  "source_quote": "",
+  "label_pending": "파일 등록 후 '선박운항탄소집약도지수' 위치로 페이지 확정"
  },
  {
   "id": "perf02-b04",
@@ -78,22 +77,20 @@
  {
   "id": "perf02-b05",
   "set": "PERF-02",
-  "question": "선박위치발신장치를 설치해야 하는 이유와 근거 조항은?",
+  "question": "CII 등급이 D로 3년 연속이거나 E인 선박은 SEEMP에 무엇을 포함해야 해?",
   "expected": {
    "evidence": [
     {
-     "document": "선박안전법",
-     "pages": [
-      12,
-      13
-     ],
-     "heading": "제30조(선박위치발신장치)"
+     "document": "MEPC.395(82)",
+     "pages": [],
+     "heading": "plan of corrective actions"
     }
    ],
    "source_fields": true
   },
   "label_status": "draft",
-  "source_quote": "제30조(선박위치발신장치) ①선박의 안전운항을 확보하고 해양사고 발생시 신속한 대응을 위하여 해양수산부령으로 정하는 선박의 소유자는 해양수산부장관이 정하여 고시하는 기준에 따라 선박의 위치를 자동으로 발신하는 장치(이 법제처 12 국가법령정보센터"
+  "source_quote": "",
+  "label_pending": "파일 등록 후 'plan of corrective actions' 위치로 페이지 확정"
  },
  {
   "id": "perf02-b06",
@@ -117,21 +114,20 @@
  {
   "id": "perf02-b07",
   "set": "PERF-02",
-  "question": "해기사 보수교육은 어떤 목적으로 실시돼?",
+  "question": "해양환경관리법 시행령에서 정한 선박 연료유의 황함유량 기준은?",
   "expected": {
    "evidence": [
     {
-     "document": "선박직원법",
-     "pages": [
-      7
-     ],
-     "heading": "제16조(해기사의 보수교육)"
+     "document": "해양환경관리법 시행령",
+     "pages": [],
+     "heading": "황함유량"
     }
    ],
    "source_fields": true
   },
   "label_status": "draft",
-  "source_quote": "제16조(해기사의 보수교육) 해양수산부장관은 해기사의 자질 향상, 기술 향상 및 「선원의 훈련ㆍ자격증명 및 당직근무 의 기준에 관한 국제협약」 또는 「어선 선원의 훈련ㆍ자격증명 및 당직근무의 기준에 관한 국제협약」의 이행을 위하 여 필요하다고 인정하면 해양수산부령으로"
+  "source_quote": "",
+  "label_pending": "파일 등록 후 '황함유량' 위치로 페이지 확정"
  },
  {
   "id": "perf02-b08",
@@ -178,7 +174,7 @@
   "expected": {
    "evidence": [
     {
-     "document": "해양환경관리법",
+     "document": "해양환경관리법 (법률",
      "pages": [
       17
      ],
@@ -197,7 +193,7 @@
   "expected": {
    "evidence": [
     {
-     "document": "해양환경관리법",
+     "document": "해양환경관리법 (법률",
      "pages": [
       16
      ],
@@ -216,7 +212,7 @@
   "expected": {
    "evidence": [
     {
-     "document": "해양환경관리법",
+     "document": "해양환경관리법 (법률",
      "pages": [
       10,
       11
@@ -336,6 +332,13 @@
       2
      ],
      "heading": "4.2 Transport work (W)"
+    },
+    {
+     "document": "MEPC 84/16/Add.2",
+     "pages": [
+      28
+     ],
+     "heading": "4.2 Transport work (W)"
     }
    ],
    "source_fields": true
@@ -442,40 +445,38 @@
  {
   "id": "perf02-t04",
   "set": "PERF-02",
-  "question": "2만 DWT 미만 일반화물선의 CII 기준선 a, c 값은?",
+  "question": "중유(HFO)와 경유(MDO)의 CO2 환산계수 CF는 각각 얼마야?",
   "expected": {
    "evidence": [
     {
-     "document": "MEPC.353(78)",
-     "pages": [
-      4
-     ],
-     "heading": "Table 1"
+     "document": "MEPC.364(79)",
+     "pages": [],
+     "heading": "2.2.1 CF"
     }
    ],
    "source_fields": true
   },
   "label_status": "draft",
-  "source_quote": "less than 20,000 DWT DWT 588 0.3885 Refrigerated cargo carrier DWT 4600 0.557 Combination carrier DWT 5119 0.622 LNG carrier 100,000 DWT and above DWT"
+  "source_quote": "",
+  "label_pending": "파일 등록 후 '3.114' 위치로 페이지 확정"
  },
  {
   "id": "perf02-t05",
   "set": "PERF-02",
-  "question": "10만 DWT 이상 LNG 운반선의 기준선 파라미터는?",
+  "question": "LNG 연료의 CO2 환산계수 CF 값은?",
   "expected": {
    "evidence": [
     {
-     "document": "MEPC.353(78)",
-     "pages": [
-      4
-     ],
-     "heading": "Table 1"
+     "document": "MEPC.364(79)",
+     "pages": [],
+     "heading": "2.2.1 CF"
     }
    ],
    "source_fields": true
   },
   "label_status": "draft",
-  "source_quote": "9.827 0.000 65,000 DWT and above, but less than 100,000 DWT DWT 14479E10 2.673 less than 65,000 DWT 65,000 14779E10 2.673 57,700 GT and above 57,700 3"
+  "source_quote": "",
+  "label_pending": "파일 등록 후 'LNG' 위치로 페이지 확정"
  },
  {
   "id": "perf02-t06",

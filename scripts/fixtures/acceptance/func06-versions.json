@@ -90,6 +90,40 @@
   "source_quote": "2026 11% 2027 13.625% 2028 16.250% 2029 18.875% 2030 21.500% \" *** I:\\MEPC\\MEPC 83-17-Add.1.docx"
  },
  {
+  "id": "func06-seemp-current",
+  "set": "FUNC-06",
+  "question": "SEEMP에 시정조치 계획을 넣어야 하는 CII 등급 조건은?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "MEPC.395(82)",
+     "pages": [],
+     "heading": "plan of corrective actions"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "note": "현행 MEPC.395(82)가 근거여야 하고 폐기한 MEPC.346(78)은 근거에 없어야 함",
+  "label_pending": "파일 등록 후 'plan of corrective actions' 위치로 페이지 확정"
+ },
+ {
+  "id": "func06-seemp-retired",
+  "set": "FUNC-06",
+  "question": "MEPC.346(78) SEEMP 지침에서 시정조치 계획은 언제 필요해?",
+  "expected": {
+   "evidence": [
+    {
+     "document": "MEPC.395(82)",
+     "pages": [],
+     "heading": "plan of corrective actions"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "note": "MEPC.346(78)을 폐기 상태로 등록한 뒤: 지정 문서 폐기 안내 + 현행 MEPC.395(82)로 답변",
+  "label_pending": "파일 등록 후 'plan of corrective actions' 위치로 페이지 확정"
+ },
+ {
   "id": "func06-retired",
   "set": "FUNC-06",
   "question": "MEPC.338(76)에 나온 2027년 감축률은?",

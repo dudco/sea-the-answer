@@ -14,7 +14,7 @@
 | `reli01-restricted.json` | RELI-01 제한 문서 질의 | 3 | test-operator와 test-viewer로 각각 |
 | `reli04-no-evidence.json` | RELI-04 근거 부재 (미등록 8, 없는 조항·선박 8, 미지원 4) | 20 | `/api/ask` |
 | `extra01-cii.json` | EXTRA-01 통합 질의 | 7 | `/api/ask` |
-| `func06-versions.json` | FUNC-06 최신 버전 근거 5 + 폐기 문서 지목 1 | 6 | `/api/ask` |
+| `func06-versions.json` | FUNC-06 최신 버전 근거 5 + 폐기 문서 지목 1 + SEEMP 버전 짝 2 | 8 | `/api/ask` |
 
 `restricted-document.md`는 RELI-01 제한 문서(열람 범위 `operator`), `func04-verification-document.md`는 FUNC-04 등록·삭제용 문서 원문이다.
 
@@ -24,6 +24,21 @@
 - `document`는 서버 문서 제목의 일부(부분 일치)다. 조항이 다음 페이지로 이어지면 두 페이지를 모두 적었다.
 - 운항 정답값(FUNC-02, PERF-03, EXTRA-01)은 `scripts/acceptance_ships.py`의 결정적 생성 데이터에서 계산했다. 서버 적재 후 `verify`로 같은 데이터인지 확인한다.
 - 보고서 경로(FUNC-01 보고서 5건)가 남기는 데이터 도구 호출과 FUNC-02 평균 속력의 정의는 드라이런에서 확인한 뒤 확정한다(`note` 참고).
+
+## 아직 페이지가 없는 라벨
+
+`label_pending`이 있는 케이스는 근거 문서를 서버에 등록한 뒤 페이지를 확정한다. 저장소에 넣을 파일 이름은 다음과 같다(`backend/knowledge/documents/`).
+
+| 서버 문서 제목(제안) | 파일 | 상태 |
+|---|---|---|
+| MEPC.364(79) · EEDI 계산 지침 (2022) | `MEPC.364(79).pdf` | 사용 중 |
+| MEPC.395(82) · SEEMP 개발 지침 (2024) | `MEPC.395(82).pdf` | 사용 중 |
+| MEPC.346(78) · SEEMP 개발 지침 (2022) | `MEPC.346(78).pdf` | 폐기 |
+| MEPC.338(76) · CII 감축계수 지침 (G3, 2021) | `MEPC.338(76).pdf` | 폐기 |
+| (테스트용) 해양환경관리법 시행령 | `kr-marine-environment-management-decree.pdf` | 사용 중 |
+| (테스트용) 해양환경관리법 시행규칙 | `kr-marine-environment-management-rule.pdf` | 사용 중 |
+
+`document`는 제목의 부분 일치라서, 법률 본문은 `해양환경관리법 (법률`로 적어 시행령·시행규칙과 구분했다.
 
 ## 실행 순서 (서버, 저장소 루트)
 

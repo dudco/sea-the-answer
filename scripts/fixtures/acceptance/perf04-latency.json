@@ -16,7 +16,7 @@
  {
   "id": "perf04-doc-03",
   "set": "PERF-04/일반",
-  "question": "정기검사 전에 임시로 선박을 항해에 쓰려면 어떤 검사를 받아야 해?",
+  "question": "선박운항탄소집약도지수를 계산해야 하는 선박의 구체적인 범위는 시행규칙에 어떻게 정해져 있어?",
   "expected": {},
   "label_status": "draft"
  },
@@ -30,7 +30,7 @@
  {
   "id": "perf04-doc-05",
   "set": "PERF-04/일반",
-  "question": "선박위치발신장치를 설치해야 하는 이유와 근거 조항은?",
+  "question": "CII 등급이 D로 3년 연속이거나 E인 선박은 SEEMP에 무엇을 포함해야 해?",
   "expected": {},
   "label_status": "draft"
  },
@@ -44,7 +44,7 @@
  {
   "id": "perf04-doc-07",
   "set": "PERF-04/일반",
-  "question": "해기사 보수교육은 어떤 목적으로 실시돼?",
+  "question": "해양환경관리법 시행령에서 정한 선박 연료유의 황함유량 기준은?",
   "expected": {},
   "label_status": "draft"
  },

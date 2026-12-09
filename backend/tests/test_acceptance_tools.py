@@ -223,7 +223,7 @@ def test_checked_in_case_files_load_and_name_registered_tools():
     cases = runner.load_cases(sorted(folder.glob("*.json")))
     keys = {"tools", "report_draft", "evidence", "kind", "source_fields", "values", "contains",
             "rating", "compliance", "language", "no_answer"}
-    assert len(cases) >= 170
+    assert len(cases) >= 172
     for case in cases:
         expected = case["expected"]
         assert set(expected) <= keys, case["id"]
@@ -234,7 +234,7 @@ def test_checked_in_case_files_load_and_name_registered_tools():
     for case in cases:
         counts[case["set"].split("/")[0]] = counts.get(case["set"].split("/")[0], 0) + 1
     assert counts == {"PERF-01": 30, "PERF-02": 30, "USAB-01": 20, "FUNC-01": 20, "FUNC-02": 6, "PERF-03": 5,
-                      "EXTRA-01": 7, "PERF-04": 23, "RELI-04": 20, "FUNC-06": 6, "RELI-01": 3}
+                      "EXTRA-01": 7, "PERF-04": 23, "RELI-04": 20, "FUNC-06": 8, "RELI-01": 3}
 
 
 # ------------------------------------------------------------------ removing ships (ship.delete)
