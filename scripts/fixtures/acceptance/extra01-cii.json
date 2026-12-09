@@ -1,0 +1,131 @@
+[
+ {
+  "id": "extra01-1",
+  "set": "EXTRA-01",
+  "question": "해답 1호의 10월 탄소집약도와 관련 IMO 기준을 같이 알려줘",
+  "expected": {
+   "tools": [
+    "assess_cii_reference_rating"
+   ],
+   "rating": "B",
+   "compliance": "met",
+   "values": [
+    {
+     "label": "attained",
+     "value": "3.3319"
+    }
+   ]
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "extra01-2",
+  "set": "EXTRA-01",
+  "question": "해답 1호의 10월 CII 참고 등급과 근거 규정은?",
+  "expected": {
+   "tools": [
+    "assess_cii_reference_rating"
+   ],
+   "rating": "B",
+   "compliance": "met",
+   "values": [
+    {
+     "label": "attained",
+     "value": "3.3319"
+    }
+   ]
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "extra01-3",
+  "set": "EXTRA-01",
+  "question": "해답 2호의 10월 탄소집약도와 관련 IMO 기준을 같이 알려줘",
+  "expected": {
+   "tools": [
+    "assess_cii_reference_rating"
+   ],
+   "rating": "E",
+   "compliance": "unmet",
+   "values": [
+    {
+     "label": "attained",
+     "value": "5.3418"
+    }
+   ]
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "extra01-4",
+  "set": "EXTRA-01",
+  "question": "해답 2호의 10월 CII 참고 등급과 근거 규정은?",
+  "expected": {
+   "tools": [
+    "assess_cii_reference_rating"
+   ],
+   "rating": "E",
+   "compliance": "unmet",
+   "values": [
+    {
+     "label": "attained",
+     "value": "5.3418"
+    }
+   ]
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "extra01-5",
+  "set": "EXTRA-01",
+  "question": "해답 1호와 해답 2호 중 2026년 10월 기준으로 CII 기준에 못 미치는 선박은?",
+  "expected": {
+   "tools": [
+    "assess_cii_reference_rating"
+   ],
+   "compliance": "unmet",
+   "contains": [
+    "해답 2호"
+   ]
+  },
+  "label_status": "draft",
+  "note": "계획서 원문 '두 선박 중'은 선박을 특정하지 않아 선박명을 넣음"
+ },
+ {
+  "id": "extra01-6",
+  "set": "EXTRA-01",
+  "question": "해답 2호가 2026년 10월 기준 C등급이 되려면 CII를 얼마 미만으로 낮춰야 해?",
+  "expected": {
+   "tools": [
+    "assess_cii_reference_rating"
+   ],
+   "values": [
+    {
+     "label": "c_d_boundary",
+     "value": "4.6090"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "note": "기대: 4.6090 미만, 현재 5.3418 대비 약 13.7% 감소. 감소율은 사람이 확인"
+ },
+ {
+  "id": "extra01-7",
+  "set": "EXTRA-01",
+  "question": "해답 1호를 2026년 10월 1일부터 10일까지만 보면 CII 기준을 만족해?",
+  "expected": {
+   "tools": [
+    "assess_cii_reference_rating"
+   ],
+   "rating": "B",
+   "compliance": "met",
+   "values": [
+    {
+     "label": "attained",
+     "value": "3.3411"
+    }
+   ]
+  },
+  "label_status": "draft"
+ }
+]

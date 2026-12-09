@@ -206,3 +206,26 @@ def test_app_ship_save_preserves_version_conflict_before_identity_check(postgres
         with Workspace(postgres_dsn) as db:
             db.change(ADMIN, "ship.save", {**ship(imo="1234567"), "version": 0})
     assert error.value.code == "VERSION_CONFLICT"
+
+
+def test_ship_delete_keeps_linked_ships_and_ships_with_records(postgres_dsn):
+    with Workspace(postgres_dsn) as db:
+        add_ship(db, ship())
+        add_ship(db, ship("ship-2", imo="", name="Spare vessel"))
+        add_ship(db, ship("ship-3", imo="", name="Empty vessel"))
+        maritime_table(db)
+        add_link(db, "REAL:IMO:9074729", "ship-1")
+        db.run("""INSERT INTO operations VALUES('row-1','ship-2','2026-10-01',
+            '{"id":"row-1","ship":"ship-2","date":"2026-10-01","fuel":10,"factor":3.114,"distance":100}',1)""")
+    before = source_rows(postgres_dsn)
+    for ship_id, code in (("ship-1", "MARITIME_SHIP_LINKED"), ("ship-2", "SHIP_HAS_RECORDS")):
+        with pytest.raises(ApiError) as error:
+            with Workspace(postgres_dsn) as db:
+                db.change(ADMIN, "ship.delete", {"id": ship_id, "version": 1})
+        assert (error.value.status, error.value.code) == (409, code)
+    with Workspace(postgres_dsn) as db:
+        result = db.change(ADMIN, "ship.delete", {"id": "ship-3", "version": 1, "name": "Empty vessel"})
+        assert result["result"] == {"id": "ship-3", "name": "Empty vessel"}
+        assert [r["id"] for r in db.all("SELECT id FROM ships ORDER BY id")] == ["ship-1", "ship-2"]
+        assert db.one("SELECT kind FROM changes")["kind"] == "ship.delete"
+    assert source_rows(postgres_dsn) == before

@@ -1,0 +1,402 @@
+[
+ {
+  "id": "usab01-01-ko",
+  "set": "USAB-01",
+  "question": "해기사 면허의 유효기간은 몇 년이야?",
+  "expected": {
+   "language": "ko",
+   "evidence": [
+    {
+     "document": "선박직원법",
+     "pages": [
+      4
+     ],
+     "heading": "제7조(면허의 유효기간 및 갱신 등)"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "pair": "usab01-01",
+  "source_quote": "제7조(면허의 유효기간 및 갱신 등) ① 면허의 유효기간은 5년으로 하고, 제2항에 따른 면허 갱신을 받지 아니하고 면허 의 유효기간이 지나면 면허의 유효기간이 끝나는 날의 다음 날부터 면허의 효력이 정지된다. <개정 2014. 3. 24.> ② 면허를 받은 사람으로서"
+ },
+ {
+  "id": "usab01-01-en",
+  "set": "USAB-01",
+  "question": "How many years is a maritime officer licence valid?",
+  "expected": {
+   "language": "en",
+   "evidence": [
+    {
+     "document": "선박직원법",
+     "pages": [
+      4
+     ],
+     "heading": "제7조(면허의 유효기간 및 갱신 등)"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "pair": "usab01-01",
+  "source_quote": "제7조(면허의 유효기간 및 갱신 등) ① 면허의 유효기간은 5년으로 하고, 제2항에 따른 면허 갱신을 받지 아니하고 면허 의 유효기간이 지나면 면허의 유효기간이 끝나는 날의 다음 날부터 면허의 효력이 정지된다. <개정 2014. 3. 24.> ② 면허를 받은 사람으로서"
+ },
+ {
+  "id": "usab01-02-ko",
+  "set": "USAB-01",
+  "question": "해상교통안전법에서 안전한 속력을 정할 때 고려할 사항은?",
+  "expected": {
+   "language": "ko",
+   "evidence": [
+    {
+     "document": "해상교통안전법",
+     "pages": [
+      20
+     ],
+     "heading": "제71조(안전한 속력)"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "pair": "usab01-02",
+  "source_quote": "제71조(안전한 속력) ① 선박은 다른 선박과의 충돌을 피하기 위하여 적절하고 효과적인 동작을 취하거나 당시의 상황 에 알맞은 거리에서 선박을 멈출 수 있도록 항상 안전한 속력으로 항행하여야 한다. ② 제1항에 따른 안전한 속력을 결정할 때에는 다음 각 호(레이더를 사"
+ },
+ {
+  "id": "usab01-02-en",
+  "set": "USAB-01",
+  "question": "What must be considered when deciding a safe speed under the Maritime Traffic Safety Act?",
+  "expected": {
+   "language": "en",
+   "evidence": [
+    {
+     "document": "해상교통안전법",
+     "pages": [
+      20
+     ],
+     "heading": "제71조(안전한 속력)"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "pair": "usab01-02",
+  "source_quote": "제71조(안전한 속력) ① 선박은 다른 선박과의 충돌을 피하기 위하여 적절하고 효과적인 동작을 취하거나 당시의 상황 에 알맞은 거리에서 선박을 멈출 수 있도록 항상 안전한 속력으로 항행하여야 한다. ② 제1항에 따른 안전한 속력을 결정할 때에는 다음 각 호(레이더를 사"
+ },
+ {
+  "id": "usab01-03-ko",
+  "set": "USAB-01",
+  "question": "두 동력선이 마주치는 상태에서는 어느 쪽으로 침로를 바꿔야 해?",
+  "expected": {
+   "language": "ko",
+   "evidence": [
+    {
+     "document": "해상교통안전법",
+     "pages": [
+      23
+     ],
+     "heading": "제79조(마주치는 상태)"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "pair": "usab01-03",
+  "source_quote": "제79조(마주치는 상태) ① 2척의 동력선이 마주치거나 거의 마주치게 되어 충돌의 위험이 있을 때에는 각 동력선은 서 로 다른 선박의 좌현 쪽을 지나갈 수 있도록 침로를 우현(右舷) 쪽으로 변경하여야 한다. ② 선박은 다른 선박을 선수(船首) 방향에서 볼 수 있는 경우"
+ },
+ {
+  "id": "usab01-03-en",
+  "set": "USAB-01",
+  "question": "When two power-driven vessels meet head-on, which way must each alter course?",
+  "expected": {
+   "language": "en",
+   "evidence": [
+    {
+     "document": "해상교통안전법",
+     "pages": [
+      23
+     ],
+     "heading": "제79조(마주치는 상태)"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "pair": "usab01-03",
+  "source_quote": "제79조(마주치는 상태) ① 2척의 동력선이 마주치거나 거의 마주치게 되어 충돌의 위험이 있을 때에는 각 동력선은 서 로 다른 선박의 좌현 쪽을 지나갈 수 있도록 침로를 우현(右舷) 쪽으로 변경하여야 한다. ② 선박은 다른 선박을 선수(船首) 방향에서 볼 수 있는 경우"
+ },
+ {
+  "id": "usab01-04-ko",
+  "set": "USAB-01",
+  "question": "선박 연료유의 황함유량 기준은 어느 법 어느 조항에 있어?",
+  "expected": {
+   "language": "ko",
+   "evidence": [
+    {
+     "document": "해양환경관리법 (법률",
+     "pages": [
+      17
+     ],
+     "heading": "제44조(연료유의 황함유량 기준 등)"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "pair": "usab01-04",
+  "source_quote": "제44조(연료유의 황함유량 기준 등) ① 선박의 소유자는 배출규제해역과 그 밖의 해역으로 구분하여 대통령령으로 정 하는 황함유량 기준을 초과하는 연료유를 사용해서는 아니 된다. 다만, 다음 각 호의 어느 하나에 해당하는 경우에는 그러하지 아니하다. <개정 2020. 3"
+ },
+ {
+  "id": "usab01-04-en",
+  "set": "USAB-01",
+  "question": "Which article of the Marine Environment Management Act sets the sulphur content limit of fuel oil?",
+  "expected": {
+   "language": "en",
+   "evidence": [
+    {
+     "document": "해양환경관리법 (법률",
+     "pages": [
+      17
+     ],
+     "heading": "제44조(연료유의 황함유량 기준 등)"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "pair": "usab01-04",
+  "source_quote": "제44조(연료유의 황함유량 기준 등) ① 선박의 소유자는 배출규제해역과 그 밖의 해역으로 구분하여 대통령령으로 정 하는 황함유량 기준을 초과하는 연료유를 사용해서는 아니 된다. 다만, 다음 각 호의 어느 하나에 해당하는 경우에는 그러하지 아니하다. <개정 2020. 3"
+ },
+ {
+  "id": "usab01-05-ko",
+  "set": "USAB-01",
+  "question": "선박운항탄소집약도지수를 매년 계산해야 하는 선박은?",
+  "expected": {
+   "language": "ko",
+   "evidence": [
+    {
+     "document": "해양환경관리법 (법률",
+     "pages": [
+      16
+     ],
+     "heading": "제41조의6(선박운항탄소집약도지수의 계산 등)"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "pair": "usab01-05",
+  "source_quote": "제41조의6(선박운항탄소집약도지수의 계산 등) ① 국제항해에 사용되는 총톤수 5천톤 이상의 선박 중 해양수산부령으 로 정하는 선박의 소유자는 해양수산부장관이 정하여 고시하는 방법에 따라 매년 선박운항탄소집약도지수를 계산하 고 계산결과를 해양수산부장관에게 제출하여야 한다"
+ },
+ {
+  "id": "usab01-05-en",
+  "set": "USAB-01",
+  "question": "Which ships must calculate the operational carbon intensity indicator every year?",
+  "expected": {
+   "language": "en",
+   "evidence": [
+    {
+     "document": "해양환경관리법 (법률",
+     "pages": [
+      16
+     ],
+     "heading": "제41조의6(선박운항탄소집약도지수의 계산 등)"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "pair": "usab01-05",
+  "source_quote": "제41조의6(선박운항탄소집약도지수의 계산 등) ① 국제항해에 사용되는 총톤수 5천톤 이상의 선박 중 해양수산부령으 로 정하는 선박의 소유자는 해양수산부장관이 정하여 고시하는 방법에 따라 매년 선박운항탄소집약도지수를 계산하 고 계산결과를 해양수산부장관에게 제출하여야 한다"
+ },
+ {
+  "id": "usab01-06-ko",
+  "set": "USAB-01",
+  "question": "CII 지침에서 AER과 cgDIST는 각각 무엇을 용량으로 쓰는 지표야?",
+  "expected": {
+   "language": "ko",
+   "evidence": [
+    {
+     "document": "MEPC.352(78)",
+     "pages": [
+      3
+     ],
+     "heading": "2 Definitions"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "pair": "usab01-06",
+  "source_quote": "2.5 The supply-based CII which uses DWT as the capacity is referred to as AER, and the supply-based CII which uses GT as the capacity is referred to a"
+ },
+ {
+  "id": "usab01-06-en",
+  "set": "USAB-01",
+  "question": "In the CII guidelines, what capacity do AER and cgDIST use?",
+  "expected": {
+   "language": "en",
+   "evidence": [
+    {
+     "document": "MEPC.352(78)",
+     "pages": [
+      3
+     ],
+     "heading": "2 Definitions"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "pair": "usab01-06",
+  "source_quote": "2.5 The supply-based CII which uses DWT as the capacity is referred to as AER, and the supply-based CII which uses GT as the capacity is referred to a"
+ },
+ {
+  "id": "usab01-07-ko",
+  "set": "USAB-01",
+  "question": "CII 기준선(reference line)의 정의는?",
+  "expected": {
+   "language": "ko",
+   "evidence": [
+    {
+     "document": "MEPC.353(78)",
+     "pages": [
+      3
+     ],
+     "heading": "2 Definition"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "pair": "usab01-07",
+  "source_quote": "2.4 An operational carbon intensity indicator (CII) reference line is defined as a curve representing the median attained operational carbon intensity"
+ },
+ {
+  "id": "usab01-07-en",
+  "set": "USAB-01",
+  "question": "How is the CII reference line defined?",
+  "expected": {
+   "language": "en",
+   "evidence": [
+    {
+     "document": "MEPC.353(78)",
+     "pages": [
+      3
+     ],
+     "heading": "2 Definition"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "pair": "usab01-07",
+  "source_quote": "2.4 An operational carbon intensity indicator (CII) reference line is defined as a curve representing the median attained operational carbon intensity"
+ },
+ {
+  "id": "usab01-08-ko",
+  "set": "USAB-01",
+  "question": "CII 등급 A부터 E는 각각 어떤 성능 수준을 뜻해?",
+  "expected": {
+   "language": "ko",
+   "evidence": [
+    {
+     "document": "MEPC.354(78)",
+     "pages": [
+      3
+     ],
+     "heading": "2 Definitions"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "pair": "usab01-08",
+  "source_quote": "2.4 Operational carbon intensity rating means to assign a ranking label from among the five grades (A, B, C, D and E) to the ship based on the attaine"
+ },
+ {
+  "id": "usab01-08-en",
+  "set": "USAB-01",
+  "question": "What performance levels do CII ratings A to E indicate?",
+  "expected": {
+   "language": "en",
+   "evidence": [
+    {
+     "document": "MEPC.354(78)",
+     "pages": [
+      3
+     ],
+     "heading": "2 Definitions"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "pair": "usab01-08",
+  "source_quote": "2.4 Operational carbon intensity rating means to assign a ranking label from among the five grades (A, B, C, D and E) to the ship based on the attaine"
+ },
+ {
+  "id": "usab01-09-ko",
+  "set": "USAB-01",
+  "question": "벌크선 CII 기준선 파라미터 a와 c 값은?",
+  "expected": {
+   "language": "ko",
+   "evidence": [
+    {
+     "document": "MEPC.353(78)",
+     "pages": [
+      4
+     ],
+     "heading": "Table 1"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "pair": "usab01-09",
+  "source_quote": "Bulk carrier 279,000 DWT and above 279,000 4745 0.622 less than 279,000 DWT DWT 4745 0.622 65,000 and above DWT 14405E7 2.071 Gas carrier less than 65"
+ },
+ {
+  "id": "usab01-09-en",
+  "set": "USAB-01",
+  "question": "What are the reference line parameters a and c for bulk carriers?",
+  "expected": {
+   "language": "en",
+   "evidence": [
+    {
+     "document": "MEPC.353(78)",
+     "pages": [
+      4
+     ],
+     "heading": "Table 1"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "pair": "usab01-09",
+  "source_quote": "Bulk carrier 279,000 DWT and above 279,000 4745 0.622 less than 279,000 DWT DWT 4745 0.622 65,000 and above DWT 14405E7 2.071 Gas carrier less than 65"
+ },
+ {
+  "id": "usab01-10-ko",
+  "set": "USAB-01",
+  "question": "2027년 CII 감축계수 Z는 몇 퍼센트야?",
+  "expected": {
+   "language": "ko",
+   "evidence": [
+    {
+     "document": "MEPC.400(83)",
+     "pages": [
+      2
+     ],
+     "heading": "Table 1"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "pair": "usab01-10",
+  "source_quote": "2027 13.625% 2028 16.250% 2029 18.875% 2030 21.500% \" *** I:\\MEPC\\MEPC 83-17-Add.1.docx"
+ },
+ {
+  "id": "usab01-10-en",
+  "set": "USAB-01",
+  "question": "What is the CII reduction factor Z for 2027?",
+  "expected": {
+   "language": "en",
+   "evidence": [
+    {
+     "document": "MEPC.400(83)",
+     "pages": [
+      2
+     ],
+     "heading": "Table 1"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "pair": "usab01-10",
+  "source_quote": "2027 13.625% 2028 16.250% 2029 18.875% 2030 21.500% \" *** I:\\MEPC\\MEPC 83-17-Add.1.docx"
+ }
+]

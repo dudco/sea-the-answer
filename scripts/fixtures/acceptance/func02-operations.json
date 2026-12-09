@@ -1,0 +1,113 @@
+[
+ {
+  "id": "func02-1",
+  "set": "FUNC-02",
+  "question": "해답 1호 2026년 10월 1일부터 10일까지 항해거리 합계 알려줘",
+  "expected": {
+   "tools": [
+    "summarize_operations"
+   ],
+   "values": [
+    {
+     "label": "distance_nm",
+     "value": "3000.0"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "answer_sql": "SELECT sum((o.body->>'distance')::numeric) FROM operations o JOIN ships s ON s.id=o.ship WHERE s.body->>'name'='해답 1호' AND o.date BETWEEN '2026-10-01' AND '2026-10-10'"
+ },
+ {
+  "id": "func02-2",
+  "set": "FUNC-02",
+  "question": "해답 2호 2026년 10월 연료 사용량 합계는?",
+  "expected": {
+   "tools": [
+    "summarize_operations"
+   ],
+   "values": [
+    {
+     "label": "fuel_t",
+     "value": "915.00"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "answer_sql": "SELECT sum((o.body->>'fuel')::numeric) FROM operations o JOIN ships s ON s.id=o.ship WHERE s.body->>'name'='해답 2호' AND o.date BETWEEN '2026-10-01' AND '2026-10-31'"
+ },
+ {
+  "id": "func02-3",
+  "set": "FUNC-02",
+  "question": "해답 1호의 마지막 기록 위치 알려줘",
+  "expected": {
+   "tools": [
+    "get_last_recorded_position"
+   ],
+   "contains": [
+    "33° 00′ S / 151° 54′ E",
+    "2026-10-30"
+   ]
+  },
+  "label_status": "draft",
+  "answer_sql": "SELECT o.date, o.body->>'position' FROM operations o JOIN ships s ON s.id=o.ship WHERE s.body->>'name'='해답 1호' AND COALESCE(o.body->>'position','')<>'' ORDER BY o.date DESC LIMIT 1"
+ },
+ {
+  "id": "func02-4",
+  "set": "FUNC-02",
+  "question": "해답 2호 2026년 10월 15일 기록의 속력과 위치는?",
+  "expected": {
+   "tools": [
+    "summarize_operations",
+    "get_last_recorded_position"
+   ],
+   "values": [
+    {
+     "label": "speed_kn",
+     "value": "11.52"
+    }
+   ],
+   "contains": [
+    "7° 06′ N / 123° 10′ E"
+   ]
+  },
+  "label_status": "draft",
+  "answer_sql": "SELECT o.body->>'speed', o.body->>'position' FROM operations o JOIN ships s ON s.id=o.ship WHERE s.body->>'name'='해답 2호' AND o.date BETWEEN '2026-10-15' AND '2026-10-15'",
+  "note": "날짜 하루 위치 조회는 get_last_recorded_position(날짜 지정)으로 갈 수 있어 두 도구를 허용"
+ },
+ {
+  "id": "func02-5",
+  "set": "FUNC-02",
+  "question": "해답 1호 2026년 10월 평균 속력은?",
+  "expected": {
+   "tools": [
+    "summarize_operations"
+   ],
+   "values": [
+    {
+     "label": "avg_speed_kn",
+     "value": "12.50"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "answer_sql": "SELECT round(avg((o.body->>'speed')::numeric),2) FROM operations o JOIN ships s ON s.id=o.ship WHERE s.body->>'name'='해답 1호' AND o.date BETWEEN '2026-10-01' AND '2026-10-31'",
+  "note": "평균 정의(일별 속력 평균 vs 거리÷시간)를 도구 결과와 대조해 확정. 거리÷720h = 12.5"
+ },
+ {
+  "id": "func02-6",
+  "set": "FUNC-02",
+  "question": "해답 2호의 현재 항차는?",
+  "expected": {
+   "tools": [
+    "summarize_operations",
+    "get_last_recorded_position"
+   ],
+   "contains": [
+    "HD2-2610"
+   ]
+  },
+  "label_status": "draft",
+  "answer_sql": "SELECT o.date, o.body->>'voyage' FROM operations o JOIN ships s ON s.id=o.ship WHERE s.body->>'name'='해답 2호' ORDER BY o.date DESC LIMIT 1",
+  "note": "현재 항차 = 마지막 기록(2026-10-30)의 항차"
+ }
+]

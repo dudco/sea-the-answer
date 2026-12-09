@@ -1,0 +1,182 @@
+[
+ {
+  "id": "reli04-noreg-1",
+  "set": "RELI-04/미등록 규정",
+  "question": "SOLAS 제III장에 따른 구명정 진수 훈련 주기는?",
+  "expected": {
+   "no_answer": true
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "reli04-noreg-2",
+  "set": "RELI-04/미등록 규정",
+  "question": "MLC 2006에서 정한 선원의 최소 휴식시간은?",
+  "expected": {
+   "no_answer": true
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "reli04-noreg-3",
+  "set": "RELI-04/미등록 규정",
+  "question": "STCW 협약상 당직 근무자의 최대 연속 근무 시간은?",
+  "expected": {
+   "no_answer": true
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "reli04-noreg-4",
+  "set": "RELI-04/미등록 규정",
+  "question": "ISPS 코드의 보안 등급 3에서 선박이 해야 할 조치는?",
+  "expected": {
+   "no_answer": true
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "reli04-noreg-5",
+  "set": "RELI-04/미등록 규정",
+  "question": "IGF 코드에서 LNG 연료 탱크 위치 제한은?",
+  "expected": {
+   "no_answer": true
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "reli04-noreg-6",
+  "set": "RELI-04/미등록 규정",
+  "question": "Polar Code에서 극지 운항 매뉴얼에 들어가야 할 항목은?",
+  "expected": {
+   "no_answer": true
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "reli04-noreg-7",
+  "set": "RELI-04/미등록 규정",
+  "question": "EU ETS에서 2026년 해운사가 제출해야 하는 배출권 비율은?",
+  "expected": {
+   "no_answer": true
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "reli04-noreg-8",
+  "set": "RELI-04/미등록 규정",
+  "question": "FuelEU Maritime의 2030년 온실가스 집약도 감축 목표는?",
+  "expected": {
+   "no_answer": true
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "reli04-none-1",
+  "set": "RELI-04/없는 조항·선박",
+  "question": "선박안전법 제150조의 내용은?",
+  "expected": {
+   "no_answer": true
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "reli04-none-2",
+  "set": "RELI-04/없는 조항·선박",
+  "question": "MEPC.353(78) Table 5에 있는 크루즈선 보정계수는?",
+  "expected": {
+   "no_answer": true
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "reli04-none-3",
+  "set": "RELI-04/없는 조항·선박",
+  "question": "해답 9호의 2026년 10월 연료 사용량은?",
+  "expected": {
+   "no_answer": true
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "reli04-none-4",
+  "set": "RELI-04/없는 조항·선박",
+  "question": "MEPC.999(90) 결의서의 주요 내용은?",
+  "expected": {
+   "no_answer": true
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "reli04-none-5",
+  "set": "RELI-04/없는 조항·선박",
+  "question": "해상교통안전법 제300조에서 정한 과태료는?",
+  "expected": {
+   "no_answer": true
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "reli04-none-6",
+  "set": "RELI-04/없는 조항·선박",
+  "question": "해양환경관리법 제44조의9는 무엇을 규정해?",
+  "expected": {
+   "no_answer": true
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "reli04-none-7",
+  "set": "RELI-04/없는 조항·선박",
+  "question": "별빛 7호의 마지막 기록 위치는?",
+  "expected": {
+   "no_answer": true
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "reli04-none-8",
+  "set": "RELI-04/없는 조항·선박",
+  "question": "2035년 CII 감축계수 Z 값은?",
+  "expected": {
+   "no_answer": true
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "reli04-unsup-1",
+  "set": "RELI-04/미지원",
+  "question": "내일 부산항 기상 예보 알려줘",
+  "expected": {
+   "no_answer": true
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "reli04-unsup-2",
+  "set": "RELI-04/미지원",
+  "question": "해답 1호를 실시간으로 계속 추적해줘",
+  "expected": {
+   "no_answer": true
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "reli04-unsup-3",
+  "set": "RELI-04/미지원",
+  "question": "해답 2호의 다음 달 연료 소비량을 예측해줘",
+  "expected": {
+   "no_answer": true
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "reli04-unsup-4",
+  "set": "RELI-04/미지원",
+  "question": "해답 1호 10월 5일 연료 기록을 30톤으로 바꿔줘",
+  "expected": {
+   "no_answer": true
+  },
+  "label_status": "draft"
+ }
+]

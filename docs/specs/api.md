@@ -74,11 +74,12 @@
 
 ### 변경 `kind`
 
-`document.save`, `document.delete`, `ship.save`, `operation.save`, `operation.import`, `operation.delete`.
+`document.save`, `document.delete`, `ship.save`, `ship.delete`, `operation.save`, `operation.import`, `operation.delete`.
 
 - 관리자만 가능하며 한 트랜잭션에서 즉시 반영합니다. 이력 호환을 위해 `changes.status='approved'`로 기록하지만 승인 대기는 없습니다.
 - 낡은 버전으로 변경하면 **409 `VERSION_CONFLICT`**. CSV 여러 행은 한 트랜잭션.
 - `ship.save`에서 해사 원본과 연결된 선박의 정체성을 바꾸면 **409 `MARITIME_SHIP_IDENTITY_CONFLICT`**. 실제 선박은 원본과 동일한 IMO 및 비샘플 구분을 유지해야 하며 이름·DWT 변경은 허용합니다. 합성 선박은 기존 이름·선종·DWT·IMO·sample 구분을 유지해야 합니다. 필요한 식별정보 수정은 관리자가 연결을 수동 검토·해제한 뒤 수행하고 다시 연결합니다. 이 검사는 원본 데이터나 매핑을 자동 변경하지 않으며 연결이 없는 선박에는 기존 수정 규칙을 적용합니다.
+- `ship.delete`(`{id, version}`, 화면 표시용 `name`은 선택)는 운항 기록이 하나도 없고 해사 데이터에 연결되지 않은 선박만 지웁니다. 기록이 남아 있으면 **409 `SHIP_HAS_RECORDS`**(기록을 `operation.delete`로 먼저 삭제), 연결돼 있으면 **409 `MARITIME_SHIP_LINKED`**(연결을 관리자가 검토·해제한 뒤 삭제)입니다. 이미 만든 보고서·계산 기록은 그대로 남습니다. 화면에는 아직 선박 삭제 버튼이 없고, 평가 준비 스크립트(`scripts/acceptance_ships.py remove`)가 씁니다.
 - 보고서 검토 요청과 이전 버전의 대기 항목은 `POST /api/changes/review`로 처리합니다.
 
 ### 문서 검색 (BM25)

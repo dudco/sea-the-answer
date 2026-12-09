@@ -1,0 +1,96 @@
+[
+ {
+  "id": "perf03-1",
+  "set": "PERF-03",
+  "question": "해답 1호 2026년 10월 1일부터 30일까지 CO₂ 배출량과 탄소집약도 계산해줘",
+  "expected": {
+   "values": [
+    {
+     "label": "co2_t",
+     "value": "2428.92000"
+    },
+    {
+     "label": "intensity",
+     "value": "3.3319"
+    }
+   ]
+  },
+  "label_status": "draft",
+  "repeat": 5
+ },
+ {
+  "id": "perf03-2",
+  "set": "PERF-03",
+  "question": "해답 2호 2026년 10월 1일부터 30일까지 CO₂ 배출량과 탄소집약도 계산해줘",
+  "expected": {
+   "values": [
+    {
+     "label": "co2_t",
+     "value": "2849.31000"
+    },
+    {
+     "label": "intensity",
+     "value": "5.3418"
+    }
+   ]
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "perf03-3",
+  "set": "PERF-03",
+  "question": "해답 1호 2026년 10월 1일부터 10일까지 CO₂ 배출량과 탄소집약도 계산해줘",
+  "expected": {
+   "values": [
+    {
+     "label": "co2_t",
+     "value": "811.88208"
+    },
+    {
+     "label": "intensity",
+     "value": "3.3411"
+    }
+   ]
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "perf03-4",
+  "set": "PERF-03",
+  "question": "해답 2호 2026년 10월 21일부터 30일까지 CO₂ 배출량과 탄소집약도 계산해줘",
+  "expected": {
+   "values": [
+    {
+     "label": "co2_t",
+     "value": "950.20596"
+    },
+    {
+     "label": "intensity",
+     "value": "5.3294"
+    }
+   ]
+  },
+  "label_status": "draft"
+ },
+ {
+  "id": "perf03-5",
+  "set": "PERF-03",
+  "question": "연료 100톤, 배출계수 3.114, DWT 30000, 거리 2000해리로 CO₂ 배출량과 탄소집약도 계산해줘",
+  "expected": {
+   "tools": [
+    "calculate_emissions"
+   ],
+   "values": [
+    {
+     "label": "co2_t",
+     "value": "311.4"
+    },
+    {
+     "label": "intensity",
+     "value": "5.19"
+    }
+   ]
+  },
+  "label_status": "draft"
+ }
+]
