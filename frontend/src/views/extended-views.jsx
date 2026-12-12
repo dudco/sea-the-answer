@@ -537,6 +537,7 @@ export function createExtendedViews(model, views) {
         'operation.save': '운항 기록 등록·수정',
         'operation.import': '운항 기록 일괄 등록',
         'operation.delete': '운항 기록 삭제',
+        'ship.delete': '선박 삭제',
         'report.approve': '보고서 확정 검토',
       }[kind] || kind
     );

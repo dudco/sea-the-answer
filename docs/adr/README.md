@@ -1,5 +1,6 @@
 # adr — 설계 결정 기록 (Architecture Decision Records)
 
+- [0026. 벌크선 기간 참고 CII 등급 도구](0026-period-cii-reference-rating.md) · 채택
 - [0025. 관리자 원본 PDF 재처리](0025-offline-pdf-reprocessing.md) · 채택
 
 - [0015 업무 스킬과 선택 LLM](0015-optional-model-workflow-skills.md): 고정 서버 실행기와 런타임 지침 · 채택 · 2026-10-15.

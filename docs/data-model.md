@@ -111,6 +111,7 @@ erDiagram
 
 - `scope`: `all`(로그인 사용자) · `operator`(담당자·관리자) · `admin`(관리자만). 바꾸면 같은 논리 문서의 **모든 개정본**에 적용.
 - `status`: `active`(사용 중) · `retired`(폐기) · `deleted`(삭제 — 행은 남기고 검색·열람에서 제외).
+  - `retired` 현재 개정은 검색 후보·두 색인에서 빠지고 답변 근거로 쓰지 않는다. 통합 질문은 열람 가능한 폐기 문서의 이름만 `queries.response.retiredMatches`에 저장해 안내한다(새 테이블·migration 없음, [계약](specs/integrated-answer.md#폐기-문서-안내-2026-12-08)).
 - `revision`: 메타 수정 시각(ms). 낙관적 잠금 `expectedMetaRevision`에 사용.
 - 메타가 없으면 기본값 `{scope:'all', status:'active', …, revision:0}`.
 
@@ -177,7 +178,7 @@ erDiagram
 | `audit` | `id`, `at`, `actor`(이름), `category`, `action`, `target`, `detail`(JSON) | 감사 로그 (관리 화면 최근 500건) |
 | `settings` | `key`, `value` | 아래 키 참고 |
 
-`changes.kind`: `document.save`, `document.delete`, `ship.save`, `operation.save`, `operation.import`, `operation.delete`, `report.approve`.
+`changes.kind`: `document.save`, `document.delete`, `ship.save`, `ship.delete`, `operation.save`, `operation.import`, `operation.delete`, `report.approve`.
 `changes.status`: 관리자 직접 변경은 즉시 `approved`로 기록. 보고서 검토 요청(및 이전 버전의 요청)은 `pending` → `approved` / `rejected`.
 
 `settings` 키: `schema`(`'2'`), `autoBackup`(`daily`|`off`), `autoBackupDay`(마지막 자동 백업 UTC 날짜), `publicAccessV1`(이전 버전 잔존 키; 현재 인증 정책에 사용하지 않음).

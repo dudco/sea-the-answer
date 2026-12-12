@@ -277,3 +277,43 @@ def test_postgresql_operation_summary_and_calculation_formulas():
     calculation = store.calculate_emissions({"fuel": 10, "factor": 3, "dwt": 50000, "distance": 100})
     assert calculation["emission"] == 30
     assert calculation["intensity"] == 6
+
+
+def ship_delete_store(*, version=1, records=False, links=()):
+    store = object.__new__(Workspace)
+    seen = []
+
+    def one(sql, params=()):
+        seen.append(sql)
+        if "FROM pg_attribute" in sql:
+            return {"ready": bool(links)}
+        if sql.startswith("SELECT version,body FROM ships"):
+            return {"version": version, "body": {"name": "해답호"}}
+        if sql.startswith("SELECT 1 FROM operations"):
+            return {"?column?": 1} if records else None
+        if sql.startswith("DELETE FROM ships"):
+            return {"id": params[0]}
+        raise AssertionError(sql)
+
+    store.one, store.run, store.all = one, lambda *_args: None, lambda *_args: list(links)
+    return store, seen
+
+
+def test_ship_delete_removes_only_an_empty_unlinked_ship_at_its_version():
+    store, seen = ship_delete_store()
+    assert store.apply_change("ship.delete", {"id": "ship-1", "version": 1}) == {"id": "ship-1", "name": "해답호"}
+    assert any(sql.startswith("DELETE FROM ships") for sql in seen)
+    for options, code in (({"records": True}, "SHIP_HAS_RECORDS"), ({"version": 2}, "VERSION_CONFLICT"),
+                          ({"links": [{"vessel_id": "REAL:IMO:1", "imo_number": "1"}]}, "MARITIME_SHIP_LINKED")):
+        store, seen = ship_delete_store(**options)
+        with pytest.raises(ApiError) as error:
+            store.apply_change("ship.delete", {"id": "ship-1", "version": 1})
+        assert (error.value.status, error.value.code) == (409, code)
+        assert not any(sql.startswith("DELETE FROM ships") for sql in seen)
+
+
+def test_ship_delete_is_an_admin_change():
+    store, _ = ship_delete_store()
+    with pytest.raises(ApiError) as error:
+        store.change({"id": "u", "role": "operator"}, "ship.delete", {"id": "ship-1", "version": 1})
+    assert error.value.status == 403

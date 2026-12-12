@@ -17,6 +17,8 @@ from tools import registry
 MAX_CALLS = 3
 RULES = (
     '문서 제목 목록, 지원하는 보고서 양식, 내 저장 보고서를 물으면 list_workspace_items를 고릅니다. '
+    '보고서 양식(report_forms)은 앱에서 작성할 수 있는 보고서 종류를 직접 물을 때만입니다. '
+    '점검표·체크리스트·절차서·양식처럼 등록 문서의 내용(무엇을 기록·확인·요청하는지, 흐름)을 물으면 answer_from_documents를 고르세요. '
     '프로그램 자체 또는 탭 사용법은 list_workspace_items의 help_overview, help_chat, help_documents, help_operations, help_reports를 선택하세요. '
     '개별 운항 기록 목록은 summarize_operations의 listing=true로, 상·하위 기록은 rank_by와 rank_order로 조회하고 전체 기간 합계는 all_records_metric을 사용하세요. '
     '용어 정의·규정·기준·절차 설명처럼 문서만으로 답할 질문은 answer_from_documents를 고르세요. '
@@ -24,6 +26,7 @@ RULES = (
     '등록 자료 현황·운항 실적·MRV 참고값·항구 선석 비교·배출량·항해 시간 계산은 해당 도구를 고르세요. '
     '저장된 선박 목록이나 IMO 번호 예시를 달라는 질문은 list_vessels입니다. 선박명이나 IMO 번호를 되묻지 마세요. '
     '운항 실적과 MRV 참고값을 함께 물으면 calculate_operations_and_mrv입니다. '
+    '등록 선박의 CII 등급(A~E)이나 CII 기준 부합·충족 여부를 물으면 assess_cii_reference_rating입니다. CII가 무엇인지 같은 설명은 문서 질문입니다. '
     '선박이 지금·현재 어디 있는지, 마지막 위치를 물으면 get_last_recorded_position을 고르세요. '
     '직전 위치의 기록 시각·날짜나 실제/가상/예상 여부를 묻는 후속도 get_last_recorded_position입니다. 실시간 연속 추적 요청으로 바꾸지 마세요. '
     '대상이나 작업이 불명확하면 request_clarification, 실시간 연속 추적·기상·예측·자료 변경·입항 승인·해사 무관 요청은 decline_request를 고르세요. '
@@ -39,6 +42,7 @@ RULES = (
 EXAMPLES = [
     ('별빛호 지난주 이동 거리 합계 알려줘', 'summarize_operations', {'ship_mentions': ['별빛호'], 'period_text': '지난주'}),
     ('황산화물 배출 규제 설명해줘', 'answer_from_documents', {}),
+    ('화물 고박 점검표에는 무엇을 확인하라고 되어 있어?', 'answer_from_documents', {}),
     ('인천항 다음 주 혼잡도를 예측해줘', 'decline_request', {'reason': 'forecast'}),
 ]
 

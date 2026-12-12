@@ -9,7 +9,7 @@ from uuid import uuid4
 import httpx
 from psycopg.types.json import Jsonb
 
-from .. import config, llm
+from .. import config, llm, retired_documents
 from ..question_intent import definition_request
 from ..answer_presentation import (UnsupportedMetric, cii_reduction_table, excerpt_table, operation_presentation, output_format, sulfur_limit_table,
                                    wants_operation_table)
@@ -39,8 +39,10 @@ class AnswerStore:
                 "actual": actual, "limit": limit, "rule": criterion,
                 "reason": "사용자가 확인·입력한 단일 기준과의 수치 비교입니다. 공식 판정은 아닙니다."}
 
-    def answer(self, user: dict, payload: dict, *, evidence: list[dict] | None = None) -> dict:
+    def answer(self, user: dict, payload: dict, *, evidence: list[dict] | None = None,
+               retired_mentions: list[dict] | None = None) -> dict:
         # evidence: permission-filtered results already retrieved by the tool router (ADR 0024).
+        # retired_mentions: readable retired documents named in the question (notice only).
         precomputed = evidence
         started = monotonic()
         question = text(payload.get("question"), "질문", 2000)
@@ -143,8 +145,12 @@ class AnswerStore:
                 generation_started = monotonic()
                 diagnostics = {}
                 try:
+                    # Named retired documents are absent from evidence; tell the model so it does
+                    # not phrase the answer as coming from them (FUNC-06).
+                    named_retired = [m["title"] for m in retired_mentions or [] if m.get("reason") == "mentioned"]
+                    extra = {"retired_titles": named_retired} if named_retired else {}
                     result = self.grounded_response(question, evidence, language, output_format="table" if kind == "table" else "text",
-                                                    timeout=timeout, diagnostics=diagnostics)
+                                                    timeout=timeout, diagnostics=diagnostics, **extra)
                     statements = result["statements"]
                     presentation = result.get("presentation")
                     generation = "llm"
@@ -206,6 +212,14 @@ class AnswerStore:
             answer["comparisonRequested"]=bool(payload.get("criterion"))
         if operation_notice:
             answer["operationNotice"] = operation_notice
+        retired = list(retired_mentions or [])
+        if status == "insufficient_evidence" and task != "operations":
+            # Hybrid search nearly always returns candidates, so "no answer" means no supported
+            # statement, not an empty candidate list. Retired chunks are outside both indexes;
+            # read them only to point at them.
+            named = {item["document_id"] for item in retired}
+            retired += retired_documents.keyword_matches(question, self.retired_candidates(user), named)
+        retired_documents.annotate(answer, retired)
         self.run("INSERT INTO queries VALUES(%s,%s,%s,%s)", (answer_id, question, Jsonb(answer), utc_now()))
         self.run("INSERT INTO query_owner VALUES(%s,%s)", (answer_id, user["id"]))
         audit_detail = {"question": question, "task": answer["task"]}

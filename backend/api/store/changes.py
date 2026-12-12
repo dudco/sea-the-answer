@@ -48,6 +48,21 @@ class ChangeStore:
                               (ship["id"], Jsonb(ship))))
             require(saved, "선박 정보가 변경되었습니다.", "VERSION_CONFLICT", 409)
             return ship
+        if kind == "ship.delete":
+            # Only an empty, unlinked ship: records are deleted one by one first (each audited),
+            # and an offline maritime mapping is reviewed and released by an administrator.
+            ship_id = payload.get("id")
+            require(isinstance(ship_id, str) and ship_id, "삭제할 선박을 선택해 주세요.")
+            links = self._maritime_links_for_ship_change(ship_id)
+            old = self.one("SELECT version,body FROM ships WHERE id=%s FOR UPDATE", (ship_id,))
+            require(old and old["version"] == payload.get("version"), "선박 정보가 변경되었습니다.", "VERSION_CONFLICT", 409)
+            require(not links, "해사 데이터와 연결된 선박은 삭제할 수 없습니다. 연결을 먼저 검토·해제해 주세요.",
+                    "MARITIME_SHIP_LINKED", 409)
+            require(not self.one("SELECT 1 FROM operations WHERE ship=%s LIMIT 1", (ship_id,)),
+                    "운항 기록이 남아 있는 선박은 삭제할 수 없습니다. 기록을 먼저 삭제해 주세요.", "SHIP_HAS_RECORDS", 409)
+            deleted = self.one("DELETE FROM ships WHERE id=%s AND version=%s RETURNING id", (ship_id, old["version"]))
+            require(deleted, "선박 정보가 변경되었습니다.", "VERSION_CONFLICT", 409)
+            return {"id": ship_id, "name": old["body"].get("name")}
         if kind in ("operation.save", "operation.import"):
             result = {"rows": [self.validate_operation(payload)], "errors": []} if kind == "operation.save" else self.validate_rows(payload.get("rows"))
             require(not result["errors"], "\n".join(f"{item['row']}행: {item['message']}" for item in result["errors"]))
@@ -79,7 +94,8 @@ class ChangeStore:
 
     def change(self, user: dict, kind: str, payload: dict) -> dict:
         self.permit(user)
-        require(kind in ("document.save", "document.delete", "ship.save", "operation.save", "operation.import", "operation.delete"),
+        require(kind in ("document.save", "document.delete", "ship.save", "ship.delete", "operation.save", "operation.import",
+                         "operation.delete"),
                 "지원하지 않는 변경입니다.")
         require(isinstance(payload, dict), "변경 내용이 필요합니다.")
         result = self.apply_change(kind, payload)

@@ -14,6 +14,7 @@ from ..rag_preprocessing import preprocess_sections
 from ..rag_search import retrieve
 from ..rag_embeddings import content_hash
 from ..rag_jobs import enqueue
+from ..retired_documents import CHUNK_LIMIT
 from ..validation import iso_date, sha256, stamp, text
 
 
@@ -65,6 +66,7 @@ class DocumentStore:
                 SELECT 1 FROM documents d WHERE d.logical_id=%s AND (
                     (q.response->'evidence') @> jsonb_build_array(jsonb_build_object('document_id', d.id))
                     OR (q.response->'relatedEvidence') @> jsonb_build_array(jsonb_build_object('document_id', d.id))
+                    OR (q.response->'retiredMatches') @> jsonb_build_array(jsonb_build_object('document_id', d.id))
                     OR (q.response->'reportDraft'->'sources') @> jsonb_build_array(d.id)
                     OR (q.response->'reportContext'->'sources') @> jsonb_build_array(d.id)
                     OR (q.response->'catalog'->>'kind' = 'documents'
@@ -265,6 +267,16 @@ class DocumentStore:
                    and content_hash(row) == content_hash(current[row["id"]])]
         return [{key: value for key, value in row.items() if key != "score"}
                 for row in results]
+
+    def retired_candidates(self, user: dict, limit: int = CHUNK_LIMIT) -> list[dict]:
+        """Bounded chunks of readable retired current revisions, for notices only (never evidence)."""
+        scopes = [scope for scope in ("all", "operator", "admin") if role_can_read_scope(user["role"], scope)]
+        rows = self.all("""SELECT c.id,c.document_id,c.heading,c.text,d.title,d.version,m.body AS meta
+            FROM documents d JOIN document_meta m ON m.id=d.id JOIN chunks c ON c.document_id=d.id
+            WHERE d.active AND NOT d.pending_index AND m.body->>'status'='retired'
+            AND COALESCE(m.body->>'scope','all') = ANY(%s)
+            ORDER BY d.id,c.position LIMIT %s""", (scopes, limit))
+        return [row for row in rows if role_can_read_scope(user["role"], row["meta"].get("scope", "all"))]
 
     def search_candidates(self, user: dict, kind: str = "all", document_ids: list[str] | None = None,
                           *, chunk_ids: list[str] | None = None) -> list[dict]:

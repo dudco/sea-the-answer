@@ -237,7 +237,7 @@ def save(ctx,scope,status,notice,missing,routing,*,rows=(),evidence=(),statement
     options={'ships':candidates(ctx.body['question'],[
         {k:s.get(k,'') for k in ('id','name','imo','type','sample','version')} for s in ctx.db.ships()],'name')[:100] if 'ships' in missing else [],
         'documents':candidates(ctx.body['question'],[
-            {k:d.get(k,'') for k in ('id','title','version','reference')} for d in ctx.db.documents(ctx.user)],'title')[:50] if 'document_ids' in missing else []}
+            {k:d.get(k,'') for k in ('id','title','version','reference')} for d in ctx.db.documents(ctx.user) if d.get('active',True)],'title')[:50] if 'document_ids' in missing else []}
     clarification=next_clarification(missing,options,scope.action) if prompt else None
     if clarification and not notice:notice=clarification['question']
     workflow={'version':VERSION,'scope':scope.model_dump(mode='json'),'missing':missing,'options':options,'routing':routing,'clarification':clarification,

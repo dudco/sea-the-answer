@@ -92,7 +92,7 @@ def literal_call(question):
     """A complete labelled request supplies all inputs on the server's side."""
     if NEGATED.search(question) or not (NUMBERS_ONLY.search(question) or re.search(r'계산|calculate|result',question,re.I)):
         return None
-    if re.search(r'MRV|항차|운항 기록|보고서|정의|뜻',question,re.I):
+    if re.search(r'MRV|항차|운항 기록|보고서|정의|뜻|등급|\brating\b',question,re.I):
         return None
     try:
         labelled = re.sub(r'(^|[,;])\s*('+NUMBER+r')\s*DWT(?=\s*[,;.!?]|\s*$)',

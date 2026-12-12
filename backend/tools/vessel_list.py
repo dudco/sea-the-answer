@@ -125,7 +125,7 @@ def mrv_vessels(engine, limit, *, imo=None, random_order=False):
 
 def explicit_request(ctx):
     q=ctx.body['question']
-    if re.search(r'운항\s*기록|배출량|집약도|참고값|항만|입항|보고서|자료.{0,10}(?:있|등록|현황)|CO[₂2]|intensity|emissions?|report',q,re.I):
+    if re.search(r'운항\s*기록|배출량|집약도|참고값|등급|항만|입항|보고서|자료.{0,10}(?:있|등록|현황)|CO[₂2]|intensity|emissions?|report|\brating\b',q,re.I):
         return None
     match=IMO_PROFILE.search(q)
     if match and (match[2] or re.search(r'정보|제원|선박|선종|DWT|어떤\s*배|무슨\s*배|which|details|profile',q,re.I)):
