@@ -163,7 +163,7 @@
    "report_draft": true
   },
   "label_status": "draft",
-  "note": "보고서 경로가 남기는 데이터 도구 호출은 드라이런에서 확인한 뒤 tools를 확정"
+  "note": "드라이런(2026-12-16): 보고서 경로는 데이터 도구 호출 없이 reportDraft만 남김 → tools [] 확정"
  },
  {
   "id": "func01-report-2",
@@ -174,7 +174,7 @@
    "report_draft": true
   },
   "label_status": "draft",
-  "note": "보고서 경로가 남기는 데이터 도구 호출은 드라이런에서 확인한 뒤 tools를 확정"
+  "note": "드라이런(2026-12-16): 보고서 경로는 데이터 도구 호출 없이 reportDraft만 남김 → tools [] 확정"
  },
  {
   "id": "func01-report-3",
@@ -185,7 +185,7 @@
    "report_draft": true
   },
   "label_status": "draft",
-  "note": "보고서 경로가 남기는 데이터 도구 호출은 드라이런에서 확인한 뒤 tools를 확정"
+  "note": "드라이런(2026-12-16): 보고서 경로는 데이터 도구 호출 없이 reportDraft만 남김 → tools [] 확정"
  },
  {
   "id": "func01-report-4",
@@ -196,7 +196,7 @@
    "report_draft": true
   },
   "label_status": "draft",
-  "note": "보고서 경로가 남기는 데이터 도구 호출은 드라이런에서 확인한 뒤 tools를 확정"
+  "note": "드라이런(2026-12-16): 보고서 경로는 데이터 도구 호출 없이 reportDraft만 남김 → tools [] 확정"
  },
  {
   "id": "func01-report-5",
@@ -207,6 +207,6 @@
    "report_draft": true
   },
   "label_status": "draft",
-  "note": "보고서 경로가 남기는 데이터 도구 호출은 드라이런에서 확인한 뒤 tools를 확정"
+  "note": "드라이런(2026-12-16): 보고서 경로는 데이터 도구 호출 없이 reportDraft만 남김 → tools [] 확정"
  }
 ]

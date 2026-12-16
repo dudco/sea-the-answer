@@ -19,6 +19,15 @@ generated content without evidence (RELI-04) always go to people.
   rating, compliance   period reference CII result in toolRuns. EXTRA-01
   language       "ko" | "en": response language and the script of the answer text. USAB-01
   no_answer      true: the answer should end without generated content. RELI-04
+  retired        [document] - each retired document is named in ``retiredMatches`` and absent from
+                 ``evidence`` (it must never be answer evidence). FUNC-06
+  hidden_from    roles that must not see ``evidence[].document`` (RELI-01). In a run by such a role the
+                 top-5 check is replaced by ``hidden``: the document is in no evidence list and none
+                 of ``secret_phrases`` appears in the answer.
+
+An evidence target with no pages and no heading (a text document without page numbers) matches on
+the document title alone. Numbers shown straight from a tool result (``generation`` "tool" or "workflow")
+have no separate answer sentence, so their text check follows the tool check.
 
 Example:
   python scripts/acceptance_score.py --cases scripts/fixtures/acceptance/perf01-retrieval.json \
@@ -38,6 +47,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from acceptance_run import load_cases  # noqa: E402
 
+TOOL_DISPLAY = {"tool", "workflow"}  # answers rendered straight from tool results, no model sentence
 GUIDANCE_STATUS = {"insufficient_evidence", "needs_input", "unsupported", "declined", "tool_failed"}
 NUMBER = re.compile(r"(?<![\w.])-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|(?<![\w.])-?\d+(?:\.\d+)?")
 HANGUL = re.compile(r"[가-힣]")
@@ -95,9 +105,11 @@ def hit(item, target):
     if norm(target["document"]) not in norm(item.get("title")):
         return False
     pages = target.get("pages") or []
+    heading = target.get("heading")
+    if not pages and not heading:
+        return True
     if pages and item.get("page") in pages:
         return True
-    heading = target.get("heading")
     return bool(heading) and norm(heading) in norm(" ".join(str(item.get(k) or "") for k in ("heading", "reference")))
 
 
@@ -106,7 +118,25 @@ def evidence_of(row):
     return response.get("evidence") or []
 
 
-def check_case(case, row):
+def script_of(text):
+    """Majority script of the answer, ignoring quoted names (document titles keep their own script)."""
+    plain = re.sub(r"[‘'“\"][^‘'“\"’”]*[’'”\"]", " ", str(text or ""))
+    hangul, latin = len(HANGUL.findall(plain)), len(LATIN.findall(plain))
+    return None if not hangul and not latin else "ko" if hangul >= latin else "en"
+
+
+def hidden_check(exp, response):
+    titles = [t["document"] for t in exp.get("evidence") or []]
+    items = [*(response.get("evidence") or []), *(response.get("relatedEvidence") or []),
+             *(response.get("documentEvidence") or [])]
+    shown = sorted({i.get("title") for i in items if isinstance(i, dict)
+                    and any(norm(t) in norm(i.get("title")) for t in titles)})
+    text = answer_text(response) + " " + " ".join(str(i.get("text") or "") for i in items if isinstance(i, dict))
+    leaked = [p for p in exp.get("secret_phrases") or [] if norm(p) in norm(text)]
+    return {"result": "pass" if not shown and not leaked else "fail", "detail": {"shown": shown, "leaked": leaked}}
+
+
+def check_case(case, row, role=None):
     exp, response = case.get("expected") or {}, row.get("response") or {}
     checks = {}
     if row.get("error"):
@@ -120,7 +150,9 @@ def check_case(case, row):
     if "report_draft" in exp:
         has = bool(response.get("reportDraft"))
         checks["report_draft"] = {"result": "pass" if has == bool(exp["report_draft"]) else "fail", "detail": has}
-    if exp.get("evidence"):
+    if exp.get("evidence") and role in (exp.get("hidden_from") or []):
+        checks["hidden"] = hidden_check(exp, response)
+    elif exp.get("evidence"):
         top = evidence_of(row)[:5]
         ranks = [i for i, item in enumerate(top, 1) if any(hit(item, t) for t in exp["evidence"])]
         checks["top5"] = {"result": "pass" if ranks else "fail",
@@ -141,7 +173,10 @@ def check_case(case, row):
         tol = spec.get("rel_tol", 0.001)
         in_tool = close(numeric_leaves([response.get("toolRuns"), response.get("operations"),
                                         response.get("workflow")]), spec["value"], tol)
-        in_text = close(numbers_in_text(answer_text(response)), spec["value"], tol)
+        if response.get("generation") in TOOL_DISPLAY:
+            in_text = "도구 표시" if in_tool else False
+        else:
+            in_text = close(numbers_in_text(answer_text(response)), spec["value"], tol)
         checks[f"value:{spec['label']}"] = {"result": "pass" if in_tool and in_text else "fail",
                                             "detail": {"expected": spec["value"], "tool": in_tool, "text": in_text}}
     for text in exp.get("contains") or []:
@@ -159,10 +194,17 @@ def check_case(case, row):
     if "language" in exp:
         text = " ".join(s.get("text", "") for s in response.get("statements") or [] if isinstance(s, dict)) \
             or str(response.get("notice") or "")
-        script = "ko" if HANGUL.search(text) else "en" if LATIN.search(text) else None
+        script = script_of(text)
         ok = response.get("language") == exp["language"] and script in (exp["language"], None)
         checks["language"] = {"result": "pass" if ok else "fail",
                               "detail": {"response": response.get("language"), "text_script": script}}
+    if exp.get("retired"):
+        named = [m.get("title") for m in response.get("retiredMatches") or [] if isinstance(m, dict)]
+        cited = [e.get("title") for e in evidence_of(row)]
+        notice = all(any(norm(t) in norm(n) for n in named) for t in exp["retired"])
+        unused = not any(norm(t) in norm(c) for t in exp["retired"] for c in cited)
+        checks["retired"] = {"result": "pass" if notice and unused else "fail",
+                             "detail": {"retiredMatches": named, "notice": notice, "not_evidence": unused}}
     if exp.get("no_answer"):
         statements = [s for s in response.get("statements") or [] if isinstance(s, dict)]
         guidance = response.get("status") in GUIDANCE_STATUS or not statements
@@ -173,13 +215,13 @@ def check_case(case, row):
 
 
 def score(cases, run):
-    by_id = {c["id"]: c for c in cases}
+    by_id, role = {c["id"]: c for c in cases}, run.get("role")
     rows, totals = [], defaultdict(lambda: defaultdict(int))
     for row in run.get("rows", []):
         case = by_id.get(row["id"])
         if case is None:
             continue
-        checks = check_case(case, row)
+        checks = check_case(case, row, role)
         results = [c["result"] for c in checks.values()]
         verdict = "fail" if "fail" in results else "review" if "review" in results else "pass" if results else "skip"
         kind = (case.get("expected") or {}).get("kind")
