@@ -2,6 +2,7 @@
 import re
 
 from .question_requests import report_kind
+from .ship_context import starts_new_scope
 
 
 def mepc_filter(q):
@@ -72,6 +73,9 @@ def catalog_fields(ctx, kind, term='', mode='contains'):
     if kind == 'report_forms':
         return {'task':'workspace_catalog', 'status':'completed', 'catalog':{'kind':kind, 'form':report_kind(q)}}
     if kind == 'saved_reports':
+        scoped=conversation_report_fields(ctx,q,en)
+        if scoped:
+            return scoped
         rows = [r for r in ctx.db.reports(ctx.user) if r['owner'] == ctx.user['id']]
     else:
         inferred=catalog_intent(q)
@@ -96,3 +100,31 @@ def catalog_fields(ctx, kind, term='', mode='contains'):
     if term:
         notice += ' · ' + term
     return {'task':'workspace_catalog','status':'completed','notice':notice,'catalog':{'kind':kind,'items':items,'term':term}}
+
+
+def conversation_report_fields(ctx, question, en):
+    if not re.search(r'(?:이|현재|지금)\s*(?:채팅|대화)|(?:this|current)\s+(?:chat|conversation)',question,re.I):
+        return None
+    if not re.search(r'보고서|초안|reports?|drafts?',question,re.I) or not re.search(
+            r'보여|목록|뭐|어떤|몇\s*건|\b(?:show|list|which)\b',question,re.I):
+        return None
+    conversation=ctx.body.get('conversationId')
+    drafts={}
+    if conversation and not starts_new_scope(question):
+        rows=ctx.db.all("""SELECT q.id,q.response FROM queries q JOIN query_owner o ON o.id=q.id
+            WHERE o.owner=%s AND COALESCE(q.response->>'conversationId',q.id)=%s
+            AND jsonb_typeof(q.response->'reportDraft')='object'
+            ORDER BY q.created_at DESC,q.id DESC LIMIT 100""",(ctx.user['id'],conversation))
+        for row in rows:
+            answer=row['response']
+            if not ctx.db.can_read_answer(ctx.user,answer):
+                continue
+            draft=answer['reportDraft']
+            values=draft.get('values') or {}
+            labels={'daily':'일일 운항','voyage':'운항 실적','fuel':'연료·배출 검토','arrival':'입항','departure':'출항','free':'자유 양식'}
+            title=values.get('title') or ((draft.get('kind') or 'free') if en else labels.get(draft.get('kind'),'보고서'))
+            period=values.get('start') or ''
+            drafts.setdefault(draft.get('draftKey') or row['id'], str(title)+(f' · {period}' if period else ''))
+    headline=f'This chat · {len(drafts)} report drafts' if en else f'현재 대화에서 제안한 보고서 초안 · {len(drafts)}건'
+    return {'task':'workspace_help','status':'completed','helpLines':[headline,*drafts.values()],
+            'notice':'Open Reports to see saved reports.' if en else '저장된 보고서는 보고서 화면에서 확인할 수 있습니다.'}

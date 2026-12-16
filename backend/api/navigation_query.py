@@ -11,6 +11,7 @@ from . import navigation_service as service
 from .question_intent import slot_reply
 from .dataset_intent import inventory_request
 from .navigation_intent import LIMIT, parse_conditions, select_results, describe
+from .ship_identity import named_ships
 from .errors import ApiError, require
 from .validation import text, utc_now
 
@@ -42,7 +43,7 @@ def is_navigation_question(question):
         return False
     entry = re.search(r"입항|접안|정박|들어가|들어갈|들어오|들어올|enter|berth|dock", question, re.I)
     if re.search(r"항구|항만|선석|\bports?\b|\bberths?\b", question, re.I):
-        entry = entry or re.search(r"이용|받아줄|수용|갈\s*수|accommodate|use|fit|공개\s*(?:수치|제한)|자료\s*부족|" + LIMIT, question, re.I)
+        entry = entry or re.search(r"이용|받아줄|수용|갈\s*수|accommodate|use|fit|공개\s*(?:수치|제한|조건)|자료\s*부족|" + LIMIT, question, re.I)
     request = re.search(r"가능|수\s*있|어디|어느\s*(?:항구|항만|선석)|(?:무엇|뭘|어떤|확인할).*?(?:조건|확인)|확인해야|\bcan\b|\bcould\b|\bwhich\s+(?:ports?|berths?)\b|what.*(?:check|conditions)", question, re.I)
     return bool(entry and (request or re.search(r"알려|보여|조회|비교|list|show|only", question, re.I)))
 
@@ -93,7 +94,10 @@ def imo_of(ship):
 
 def select_ship(question, ships, context):
     ids = list(dict.fromkeys(re.findall(r"(?<!\d)\d{7}(?!\d)", question)))
-    names = [s for s in ships if len(s.get("name", "")) >= 3 and mentions(question, s["name"])]
+    try:
+        names = named_ships(question, ships, allow_ambiguous=bool(ids))
+    except ValueError:
+        return None
     if ids:
         if len(ids) != 1 or not valid_imo(ids[0]):
             return None
@@ -153,6 +157,48 @@ def select_ports(question, catalog):
     if not selected and re.search(r"이\s*항구|해당\s*항구|이\s*선석|that\s+port|this\s+port", question, re.I):
         return [], None, "needs_port", []
     return selected or list(catalog.ports), None, None, []
+
+
+def public_condition_fields(question, *, for_comparison=False):
+    named=[code for code,names in ALIASES.items() if any(mentions(question,name) for name in names)]
+    if not named or not re.search(r'조건|제한|한도|선석|limits?|conditions?',question,re.I):
+        return None
+    if not for_comparison and re.search(r'우리\s*배|선박|IMO|비교|들어갈|(?:입항|접안)\s*(?:이\s*)?가능|승인|compare|can\b',question,re.I):
+        return None
+    if re.search(r'규정|매뉴얼|문서만|인용|절차|서류',question):
+        return None
+    try:
+        catalog,_=service.load_snapshot()
+    except ApiError as exc:
+        if exc.status!=503:
+            raise
+        return {'notice':'현재 연결된 항만 참조 자료를 확인할 수 없습니다. 관리자가 항만 자료 연결 상태를 확인해야 합니다.'}
+    ports=[port for port in catalog.ports if port.unlocode in named]
+    if not ports:
+        return {'notice':'지정한 항만은 현재 연결된 공개 선석 참조 자료에서 찾을 수 없습니다.'}
+    lines=[]
+    for port in ports:
+        lines.append(f'{port.name} ({port.unlocode}) · 공개 선석 {len(port.berths)}개')
+        for berth in port.berths[:20]:
+            quantities=[f'{label} {value} m' for label,value in (
+                ('전장',berth.max_loa_m),('폭',berth.max_beam_m),('흘수',berth.max_draught_m)) if value is not None]
+            details=', '.join(quantities) or '단일 적용 한도 미확인'
+            lines.append(f'{berth.label} · {details} · 출처 위치: {berth.source_ref.locator}')
+        if len(port.berths)>20:
+            lines.append('처음 20개 선석을 표시했습니다. 추가 조건은 선석 이름을 지정해 조회하세요.')
+    lines.append('공개 참고 조건입니다. 현재 수심·실측 흘수와 실제 입항 가능 여부는 별도로 확인해야 합니다.')
+    return {'task':'workspace_help','status':'completed','helpLines':lines}
+
+
+def current_limits_fields(question):
+    if re.search(r'지금|현재|실시간',question) and re.search(r'흘수|draft|draught',question,re.I) and not re.search(
+            r'정의|뜻|의미|한도|최대|제한',question):
+        return {'task':'unsupported','status':'unsupported',
+                'notice':'현재 흘수는 실측 시각과 적재 상태를 확인해야 하며 추정값으로 대신하지 않습니다. 저장된 운항 기록의 흘수는 선박명과 날짜를 알려 주면 확인할 수 있습니다.'}
+    if re.search(r'태풍|기상\s*악화|typhoon|cyclone',question,re.I) and re.search(r'대피|피해\s*갈|피항|추천|지정',question):
+        return {'task':'unsupported','status':'unsupported',
+                'notice':'태풍 대피 항구를 지정할 수 없습니다. 최신 기상·항행 경보, 현재 선박 위치·흘수, 항만의 가용 상황과 담당 기관의 지시를 확인하세요.'}
+    return None
 
 
 def is_ais_status_question(question):
@@ -245,6 +291,10 @@ def try_answer(ctx, *, force=False, planned=None):
         navigation["status"] = "needs_real_ship"
         msg = message("선택한 선박은 가상 예시입니다. 실제 MRV 선박과 연결된 앱 선박이 필요합니다.",
                       "The selected ship is a sample. A real app ship explicitly linked to MRV is required.")
+        if not en and not followup and re.search(r'공개\s*조건',request_question):
+            public = public_condition_fields(request_question,for_comparison=True)
+            if public and public.get('helpLines'):
+                msg = f"{ship['name']} · {msg}\n" + '\n'.join(public['helpLines'])
     elif planned is None and re.search(r"가까운|근처|최단|항로|예상\s*도착|날씨|기상|풍속|바람|실시간\s*(?:대기|혼잡)|nearest|nearby|closest|route|weather|\bwind\b|\beta\b|(?:예선|tugs?|ukc|선저\s*여유)\s*(?:이|가|:|=)?\s*\d+", request_question, re.I):
         navigation["status"] = "unsupported_scope"
         msg = message("현재 위치·항로·도착 시각·기상·실시간 혼잡 기반 추천은 지원하지 않습니다. 질문에 적은 운항 가정값은 적용하지 않았습니다. 운항 화면의 가정 조건 비교에서 풍속·예선·선저 여유를 명시해 일부 게시 조건을 시험할 수 있습니다.",

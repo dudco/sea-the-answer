@@ -72,7 +72,7 @@ def classify(q):
     ask=metric_fragment or re.search(r'계산|분석|비교|요약|정리|조회|보여|알려|얼마|구해|합산|합계|집계|추이|왜|이유|원인|calculate|compare|show|summari|total|sum|forecast|predict',q,re.I)
     if not ask:return 'unknown'
     mrv=bool(re.search(r'mrv|cii|탄소\s*집약도|carbon intensity',q,re.I))
-    ops=bool(re.search(r'연료|기름|배출량|(?<![a-z])co[2₂](?![a-z])|항해\s*거리|속력|속도|운항\s*(?:기록|실적|요약)|fuel|emissions?|distance|speed',q,re.I))
+    ops=bool(re.search(r'연료|기름|배출량|(?<![a-z])co[2₂](?![a-z])|항해\s*거리|속력|속도|운항\s*(?:기록|실적|(?:정보\s*)?요약)|fuel|emissions?|distance|speed',q,re.I))
     return 'combined' if mrv and ops else 'mrv_reference' if mrv else 'operations_summary' if ops else 'unknown'
 
 
@@ -122,6 +122,8 @@ def local_today():
 
 
 def date_slots(q,today=None,default_year=None,default_month=None):
+    q=re.sub(r'(?<![\d.])((?:19|20)\d{2})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})(?!\d)',
+             lambda m: f'{m[1]}-{int(m[2]):02d}-{int(m[3]):02d}',q)
     q=re.sub(r'최근\s*(?:일주일|한\s*주)|last seven days','최근 7일',q,flags=re.I)
     q=re.sub(r'(\d{1,2})\s*[~～–]\s*(\d{1,2})\s*일',r'\1일~\2일',q)
     q=re.sub(r'(?:최근|지난)\s*(?=\d+\s*(?:건|개(?!월)))','',q)

@@ -112,6 +112,15 @@ def test_disabled_switch_keeps_the_normal_tool_answer(monkeypatch):
     assert not [a for a in db.audits if a[0] == 'error']
 
 
+def test_direct_numeric_calculation_uses_the_same_failure_boundary(monkeypatch):
+    inject(monkeypatch)
+    answer, db = ask(monkeypatch, question='연료 2.5t, 배출계수 3.2, 20000 DWT, 400nm. 수치만 줘.')
+    assert answer['routing']['method'] == 'explicit_calculation'
+    assert answer['routing']['toolCalls'][-1]['status'] == 'failed'
+    assert answer['status'] == 'tool_failed' and answer['toolRuns'] == []
+    assert db.calculations == 0 and db.savepoints == ['open', 'rolled_back']
+
+
 def test_injected_fault_returns_a_saved_tool_failed_answer_without_numbers(monkeypatch, caplog):
     inject(monkeypatch)
     caplog.set_level(logging.WARNING, logger='api.question_router')
