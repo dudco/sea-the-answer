@@ -58,8 +58,9 @@ TOOLS = {tool.name: tool for tool in (
     Tool('list_vessels', '등록된 선박 목록이나 IMO 번호 예시를 조회한다. 실제 저장된 선박명·IMO·선종·DWT를 보여준다. '
          '"등록된 IMO 번호 10개 예시"처럼 번호가 질문에 없어도 목록을 조회한다.', VesselListArgs, 'data'),
     Tool('get_ais_catalog_status', '연결된 AIS 수집본의 관측 수와 특정 선박의 관측 여부를 확인한다.', AisStatusArgs, 'data'),
-    Tool('summarize_operations', '등록 선박의 기간별 일별 운항기록(연료·CO2·거리)을 합계·비교한다.', OperationsArgs, 'data', action='operations_summary'),
-    Tool('get_last_recorded_position', '등록 선박의 기록 위치·기록 시각·실제/가상 자료 구분을 알려준다. '
+    Tool('summarize_operations', '등록 선박의 기간별 일별 운항기록(연료·CO2·거리)을 합계·비교하고, 기간 탄소집약도(CO2÷(DWT×거리))와 '
+         '평균 속력을 함께 낸다. 월·일 기간의 CO2 배출량·탄소집약도 계산에 쓴다.', OperationsArgs, 'data', action='operations_summary'),
+    Tool('get_last_recorded_position', '등록 선박의 기록 위치·기록 시각·실제/가상 자료 구분과 그 기록의 속력·항차를 알려준다. '
          '질문에 날짜가 있으면 서버가 그 날짜의 위치만 조회하고, 날짜가 없으면 마지막 완료 기록을 조회한다. '
          '현재 위치 추정·실시간 추적은 아니다.', PositionArgs, 'data'),
     Tool('calculate_mrv_reference', 'MRV 보고 자료로 연도별 참고 탄소집약도를 계산한다(여러 연도 비교 포함). '
@@ -67,10 +68,12 @@ TOOLS = {tool.name: tool for tool in (
          'CII 등급·부합 판정은 assess_cii_reference_rating을 쓴다.',
          MrvArgs, 'data', action='mrv_reference'),
     Tool('assess_cii_reference_rating', '등록 선박의 기간별 일별 운항 기록으로 IMO CII 지침(G1·G2·G3·G4) 기반 참고 등급(A~E)과 '
-         '기준 부합 여부를 계산한다. CII 등급·부합·기준 충족을 물을 때 쓴다. 벌크선만 지원, 공식 연간 CII가 아니다.',
+         '기준 부합 여부를 계산한다. CII 등급·부합·기준 충족이나 탄소집약도와 IMO 기준을 함께 물을 때 쓴다. '
+         '벌크선만 지원, 공식 연간 CII가 아니다.',
          CiiReferenceArgs, 'data'),
-    Tool('calculate_operations_and_mrv', '일별 운항 실적(연료·CO2·거리 합계)과 MRV 참고 탄소집약도를 함께 계산한다. '
-         '질문이 운항 실적과 탄소집약도를 둘 다 명시적으로 요청할 때만 쓴다.', CombinedArgs, 'data', action='combined'),
+    Tool('calculate_operations_and_mrv', '일별 운항 실적(연료·CO2·거리 합계)과 MRV 보고 자료 기반 참고 탄소집약도를 함께 계산한다. '
+         '질문이 운항 실적과 MRV 참고값(보고연도)을 둘 다 명시적으로 요청할 때만 쓴다. '
+         '월·일 기간의 CO2·탄소집약도는 summarize_operations를 쓴다.', CombinedArgs, 'data', action='combined'),
     Tool('compare_port_conditions', '선박 제원과 항구 선석의 공개 제한값(길이·폭·흘수)을 비교한다. 입항 허가 판정이 아니다.',
          PortArgs, 'data'),
     Tool('ask_selected_documents', '사용자가 문서 제목을 대며 "그 문서만 근거로" 답하라고 할 때, 그 문서 안에서만 근거를 찾아 답한다.',

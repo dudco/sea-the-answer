@@ -226,6 +226,15 @@ def utc_today():
     return datetime.now(timezone.utc).date().isoformat()
 
 
+def record_speed(record):
+    """The stored daily speed in knots, or None when the record has none (never a placeholder)."""
+    try:
+        value = float(record.get('speed'))
+    except (TypeError, ValueError):
+        return None
+    return value if value >= 0 else None
+
+
 def last_position(ctx, args):
     q = ctx.body['question']
     current = ctx.db.ships()
@@ -275,12 +284,16 @@ def last_position(ctx, args):
     sample = bool(ship.get('sample') or record.get('sample'))
     basis = f'{day} 24:00 UTC 기록' if at else f'{day} 운항기록'
     label = f'{requested} 기록 위치' if requested else '마지막 기록 위치'
+    speed = record_speed(record)
+    voyage = str(record.get('voyage') or '').strip()
+    extra = '·'.join([*([f'속력 {speed:g} kn'] if speed is not None else []), *([f'항차 {voyage}'] if voyage else [])])
     notice = (('[예상 기록] ' if expected else '') + f"{ship['name']}의 {label}는 {record['position']}입니다. "
-              f"{basis} 기준이며 실시간 추적이 아닙니다." + (' 시뮬레이션 예상값입니다.' if expected else ''))
+              + (f"같은 기록의 {extra}입니다. " if extra else '')
+              + f"{basis} 기준이며 실시간 추적이 아닙니다." + (' 시뮬레이션 예상값입니다.' if expected else ''))
     warnings = (['PROJECTED_OPERATIONS'] if expected else []) + (['SYNTHETIC_OR_SAMPLE_OPERATIONS'] if sample else [])
     position = {'ship': {k: ship.get(k, '') for k in ('id', 'name', 'imo', 'sample', 'version')}, 'recordId': record['id'],
                 'version': record.get('version'), 'date': day, 'asOf': at, 'position': record['position'],
-                'note': str(record.get('note') or ''), 'voyage': str(record.get('voyage') or ''),
+                'note': str(record.get('note') or ''), 'voyage': voyage, 'speed': speed,
                 'projected': expected, 'sample': sample, 'selection': 'date' if requested else 'latest'}
     return save(ctx, {'task': 'position', 'notice': notice, 'warnings': warnings, 'position': position})
 

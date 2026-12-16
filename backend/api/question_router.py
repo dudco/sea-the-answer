@@ -472,6 +472,13 @@ def answer(ctx):
     try:tool_dispatch.check_mentions(call,q,summary)
     except tool_dispatch.ArgumentError as exc:
         routing['requested']=[call.tool.name]
+        if call.tool.name=='ask_selected_documents':
+            # A document title the user did not write narrows nothing safely; answer as an ordinary
+            # document question over the documents this user may read (same permission filter).
+            routing['fallback']={'tool':'answer_from_documents','reason':exc.code}
+            if search_failure:raise search_failure
+            result=document_answer(ctx,{**body,'task':'documents','mode':'llm'},evidence,retired)
+            return finalize(ctx,result,routing,retired=retired)
         result=tool_dispatch.clarification(ctx,exc.code,'질문에 없는 선박·항구·문서·기간이 선택되어 실행하지 않았습니다. '
             '대상을 질문에 직접 적어 다시 질문해 주세요.')
         return finalize(ctx,result,routing,evidence,retired)

@@ -798,6 +798,8 @@
   "공식 CII·등급은 산출하지 않습니다. 보고 범위와 제원 기준연도가 검증되지 않은 참고값입니다.": "No official CII or rating is calculated. Reporting scope and particulars reference year are unverified.",
   "연료 합계": "Total fuel",
   "거리 합계": "Total distance",
+  "기간 탄소집약도(참고)": "Period carbon intensity (reference)",
+  "평균 속력": "Average speed",
   "보고일 / 달력일": "Reported / calendar days",
   "가상 예시 데이터가 포함되어 있습니다.": "Includes sample data.",
   "점검 항목 초안": "Draft checklist",

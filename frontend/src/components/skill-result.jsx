@@ -33,6 +33,8 @@ export function SkillResult({ answer, draftSaved }) {
         <div><dt><UiText>{"연료 합계"}</UiText></dt><dd>{r.fuel_t} t</dd></div>
         <div><dt><UiText>{"계산 CO₂"}</UiText></dt><dd>{r.calculated_co2_t} t CO₂</dd></div>
         <div><dt><UiText>{"거리 합계"}</UiText></dt><dd>{r.distance_nm} nm</dd></div>
+        {r.period_dwt_intensity != null && <div data-testid="period-intensity"><dt><UiText>{"기간 탄소집약도(참고)"}</UiText></dt><dd>{r.period_dwt_intensity} gCO₂/(DWT·nm)</dd></div>}
+        {r.mean_record_speed_kn != null && <div data-testid="mean-speed"><dt><UiText>{"평균 속력"}</UiText></dt><dd>{r.mean_record_speed_kn} kn</dd></div>}
         <div><dt><UiText>{"보고일 / 달력일"}</UiText></dt><dd>{r.reported_days} / {r.calendar_days}</dd></div>
       </dl>
       <p>{r.notice}</p>
