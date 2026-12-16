@@ -42,6 +42,15 @@
 
 ## 실행 순서 (서버, 저장소 루트)
 
+서버 정리(계획 문서 3장)는 `acceptance_prepare.py`로 한다. 2026-12-16에 실행했고 평가 기준 백업은 `eb2909d5-c991-4f47-9146-f8b14400e400`이다.
+
+```bash
+cd backend
+uv run python ../scripts/acceptance_prepare.py plan   --base-url <URL> --username <admin>   # 읽기 전용, 계획 파일 생성
+uv run python ../scripts/acceptance_prepare.py apply  --base-url <URL> --username <admin> --plan ../.verification/acceptance-prepare/plan-<시각>.json --yes
+uv run python ../scripts/acceptance_prepare.py backup --base-url <URL> --username <admin>   # 평가 기준 백업
+```
+
 ```bash
 # P3: 테스트 선박 생성 → 적재 → 확인 (관리자 계정, 비밀번호는 프롬프트로 입력)
 python scripts/acceptance_ships.py generate --out .verification/acceptance-ships
