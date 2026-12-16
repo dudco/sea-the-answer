@@ -25,11 +25,9 @@ RULES = (
     '사용자가 특정 문서 제목(documents 목록 참고)을 대며 그 문서만 근거로 하라고 하면 ask_selected_documents를 고르세요. '
     '등록 자료 현황·운항 실적·MRV 참고값·항구 선석 비교·배출량·항해 시간 계산은 해당 도구를 고르세요. '
     '저장된 선박 목록이나 IMO 번호 예시를 달라는 질문은 list_vessels입니다. 선박명이나 IMO 번호를 되묻지 마세요. '
-    '등록 선박의 월·일 기간 CO₂ 배출량·기간 탄소집약도·평균 속력은 앱 운항 기록으로 계산하므로 summarize_operations입니다. '
-    'MRV는 연도별 보고 자료입니다. MRV·보고연도·참고값을 말하거나 연도 단위(작년, 2024년)로 탄소집약도를 물을 때만 calculate_mrv_reference, '
     '운항 실적과 MRV 참고값을 함께 물으면 calculate_operations_and_mrv입니다. '
-    '등록 선박의 CII 등급(A~E)이나 CII 기준 부합·충족 여부를 물으면 assess_cii_reference_rating입니다. '
-    '선박의 탄소집약도를 IMO 기준·CII 기준·관련 규정과 함께 묻는 것도 assess_cii_reference_rating입니다. CII가 무엇인지 같은 설명은 문서 질문입니다. '
+    '등록 선박의 월·일 기간 CO₂ 배출량과 기간 탄소집약도는 일별 운항 기록 합계인 summarize_operations입니다. '
+    '등록 선박의 CII 등급(A~E)이나 CII 기준 부합·충족 여부, 탄소집약도와 IMO 기준을 함께 물으면 assess_cii_reference_rating입니다. CII가 무엇인지 같은 설명은 문서 질문입니다. '
     '선박이 지금·현재 어디 있는지, 마지막 위치를 물으면 get_last_recorded_position을 고르세요. '
     '직전 위치의 기록 시각·날짜나 실제/가상/예상 여부를 묻는 후속도 get_last_recorded_position입니다. 실시간 연속 추적 요청으로 바꾸지 마세요. '
     '하루 기록의 속력·위치나 현재 항차도 get_last_recorded_position이 그 기록의 속력·항차와 함께 답합니다. '
@@ -48,7 +46,6 @@ EXAMPLES = [
     ('황산화물 배출 규제 설명해줘', 'answer_from_documents', {}),
     ('화물 고박 점검표에는 무엇을 확인하라고 되어 있어?', 'answer_from_documents', {}),
     ('인천항 다음 주 혼잡도를 예측해줘', 'decline_request', {'reason': 'forecast'}),
-    ('별빛호 이번 달 배출량이랑 기간 탄소집약도 구해줘', 'summarize_operations', {'ship_mentions': ['별빛호'], 'period_text': '이번 달'}),
 ]
 
 # One owned answer and its original clarification request, never a transcript or result rows.

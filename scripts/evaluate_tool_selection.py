@@ -76,7 +76,8 @@ def evaluate(cases: list[dict], *, settings: config.LLMSettings, client=None, fm
             row.update(score(case, calls), error=None, text_preview=debug.get("text_preview") or None)
         except tool_planner.PlanError as exc:
             row.update(tools=None, tool_match=False, argument_match=False, error=exc.code,
-                       finish_reason=exc.detail if isinstance(exc.detail, str) else None)
+                       finish_reason=exc.detail if isinstance(exc.detail, str) else None,
+                       text_preview=debug.get("text_preview") or None)
         except httpx.HTTPError as exc:
             row.update(tools=None, tool_match=False, argument_match=False, error=llm.failure_details(exc)["code"])
         row["seconds"] = round(perf_counter() - started, 3)

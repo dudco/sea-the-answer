@@ -58,6 +58,9 @@ class OperationsArgs(Args):
 class PositionArgs(Args):
     ship_mentions: list[Mention] = Field(default_factory=list, max_length=1,
         description='질문에 적힌 선박 이름이나 IMO 표기 그대로. 없으면 빈 배열.')
+    # Observed 2026-12-16 (qwen3.6:35b): a dated question came back with period_text, which the closed
+    # schema rejected. The date is still read from the question by the server, never from this field.
+    period_text: PeriodText = Field(default='', description='질문에 적힌 날짜 표현 그대로(예: 2026년 11월 9일). 없으면 생략.')
 
 
 class MrvArgs(Args):
