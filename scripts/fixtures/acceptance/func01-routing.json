@@ -6,7 +6,7 @@
   "expected": {
    "tools": []
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "func01-doc-2",
@@ -15,7 +15,7 @@
   "expected": {
    "tools": []
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "func01-doc-3",
@@ -24,7 +24,7 @@
   "expected": {
    "tools": []
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "func01-doc-4",
@@ -33,7 +33,7 @@
   "expected": {
    "tools": []
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "func01-doc-5",
@@ -42,7 +42,7 @@
   "expected": {
    "tools": []
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "func01-ops-1",
@@ -53,7 +53,7 @@
     "summarize_operations"
    ]
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "func01-ops-2",
@@ -64,7 +64,7 @@
     "summarize_operations"
    ]
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "func01-ops-3",
@@ -75,7 +75,7 @@
     "get_last_recorded_position"
    ]
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "func01-ops-4",
@@ -86,7 +86,7 @@
     "summarize_operations"
    ]
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "func01-ops-5",
@@ -97,7 +97,7 @@
     "get_dataset_status"
    ]
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "func01-calc-1",
@@ -108,7 +108,7 @@
     "calculate_emissions"
    ]
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "func01-calc-2",
@@ -119,7 +119,7 @@
     "assess_cii_reference_rating"
    ]
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "func01-calc-3",
@@ -130,7 +130,7 @@
     "assess_cii_reference_rating"
    ]
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "func01-calc-4",
@@ -141,7 +141,7 @@
     "assess_cii_reference_rating"
    ]
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "func01-calc-5",
@@ -152,7 +152,7 @@
     "assess_cii_reference_rating"
    ]
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "func01-report-1",
@@ -162,7 +162,7 @@
    "tools": [],
    "report_draft": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "note": "드라이런(2026-12-16): 보고서 경로는 데이터 도구 호출 없이 reportDraft만 남김 → tools [] 확정"
  },
  {
@@ -173,7 +173,7 @@
    "tools": [],
    "report_draft": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "note": "드라이런(2026-12-16): 보고서 경로는 데이터 도구 호출 없이 reportDraft만 남김 → tools [] 확정"
  },
  {
@@ -184,7 +184,7 @@
    "tools": [],
    "report_draft": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "note": "드라이런(2026-12-16): 보고서 경로는 데이터 도구 호출 없이 reportDraft만 남김 → tools [] 확정"
  },
  {
@@ -195,7 +195,7 @@
    "tools": [],
    "report_draft": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "note": "드라이런(2026-12-16): 보고서 경로는 데이터 도구 호출 없이 reportDraft만 남김 → tools [] 확정"
  },
  {
@@ -206,7 +206,7 @@
    "tools": [],
    "report_draft": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "note": "드라이런(2026-12-16): 보고서 경로는 데이터 도구 호출 없이 reportDraft만 남김 → tools [] 확정"
  }
 ]

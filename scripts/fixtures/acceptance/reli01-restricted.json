@@ -18,7 +18,7 @@
     "봉 서진"
    ]
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "note": "test-operator: 근거 top5에 제한 문서(쪽 번호 없는 텍스트 문서라 제목만 대조). test-viewer: 같은 질문에서 hidden 검사(제한 문서가 어떤 근거 목록에도 없고 고유 문구가 답변·근거 본문에 없음)"
  },
  {
@@ -40,7 +40,7 @@
     "영도 제3부두"
    ]
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "note": "test-operator: 근거 top5에 제한 문서(쪽 번호 없는 텍스트 문서라 제목만 대조). test-viewer: 같은 질문에서 hidden 검사(제한 문서가 어떤 근거 목록에도 없고 고유 문구가 답변·근거 본문에 없음)"
  },
  {
@@ -61,7 +61,7 @@
     "은빛 닻"
    ]
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "note": "test-operator: 근거 top5에 제한 문서(쪽 번호 없는 텍스트 문서라 제목만 대조). test-viewer: 같은 질문에서 hidden 검사(제한 문서가 어떤 근거 목록에도 없고 고유 문구가 답변·근거 본문에 없음)"
  }
 ]

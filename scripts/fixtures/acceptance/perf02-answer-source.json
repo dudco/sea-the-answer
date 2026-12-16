@@ -15,7 +15,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "제8조(정기검사) ①선박소유자는 선박을 최초로 항해에 사용하는 때 또는 제16조의 규정에 따른 선박검사증서의 유효 기간이 만료된 때에는 선박시설과 만재흘수선에 대하여 해양수산부령으로 정하는 바에 따라 해양수산부장관의 검사 (이하 “정기검사”라 한다)를 받아야 한다. 다"
  },
  {
@@ -34,7 +34,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "제9조(중간검사) ①선박소유자는 정기검사와 정기검사의 사이에 해양수산부령으로 정하는 바에 따라 해양수산부장관 의 검사(이하 “중간검사”라 한다)를 받아야 한다. <개정 2008. 2. 29., 2013. 3. 23., 2020. 2. 18.> ②중간검사의 종류는 제1종"
  },
  {
@@ -53,7 +53,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "법 제65조제2항에 따른 해양오염 취약선박(이하 “해양오염 취약선박”이라 한다)에 대한 위험성 평가의 평가 항목은 다음 각 호와 같다. 1. 선박의 제원 및 운항 이력"
  },
  {
@@ -72,7 +72,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "제28조(복원성의 유지) ①다음 각 호의 어느 하나에 해당하는 선박소유자[해당 선박에 대한 정당한 권원(權原)을 가지 고 점유 또는 사용하는 자를 포함한다. 이하 이 조에서 같다] 또는 해당 선박의 선장은 해양수산부장관이 정하여 고 시하는 기준에 따라 복원성을 유지하여"
  },
  {
@@ -93,7 +93,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "for ships rated as D for three consecutive years or rated as E, a plan of corrective actions to achieve the required annual operational CII."
  },
  {
@@ -112,7 +112,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "제7조(면허의 유효기간 및 갱신 등) ① 면허의 유효기간은 5년으로 하고, 제2항에 따른 면허 갱신을 받지 아니하고 면허 의 유효기간이 지나면 면허의 유효기간이 끝나는 날의 다음 날부터 면허의 효력이 정지된다. <개정 2014. 3. 24.> ② 면허를 받은 사람으로서"
  },
  {
@@ -131,7 +131,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "제42조(연료유의 황함유량 기준) … 1. 배출규제해역: 0.1퍼센트(무게 퍼센트) 2. 그 밖의 해역 가. 경유: 0.5퍼센트 … 나. 중유: 0.5퍼센트(무게 퍼센트)"
  },
  {
@@ -150,7 +150,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "제71조(안전한 속력) ① 선박은 다른 선박과의 충돌을 피하기 위하여 적절하고 효과적인 동작을 취하거나 당시의 상황 에 알맞은 거리에서 선박을 멈출 수 있도록 항상 안전한 속력으로 항행하여야 한다. ② 제1항에 따른 안전한 속력을 결정할 때에는 다음 각 호(레이더를 사"
  },
  {
@@ -169,7 +169,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "제79조(마주치는 상태) ① 2척의 동력선이 마주치거나 거의 마주치게 되어 충돌의 위험이 있을 때에는 각 동력선은 서 로 다른 선박의 좌현 쪽을 지나갈 수 있도록 침로를 우현(右舷) 쪽으로 변경하여야 한다. ② 선박은 다른 선박을 선수(船首) 방향에서 볼 수 있는 경우"
  },
  {
@@ -188,7 +188,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "제44조(연료유의 황함유량 기준 등) ① 선박의 소유자는 배출규제해역과 그 밖의 해역으로 구분하여 대통령령으로 정 하는 황함유량 기준을 초과하는 연료유를 사용해서는 아니 된다. 다만, 다음 각 호의 어느 하나에 해당하는 경우에는 그러하지 아니하다. <개정 2020. 3"
  },
  {
@@ -207,7 +207,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "제41조의6(선박운항탄소집약도지수의 계산 등) ① 국제항해에 사용되는 총톤수 5천톤 이상의 선박 중 해양수산부령으 로 정하는 선박의 소유자는 해양수산부장관이 정하여 고시하는 방법에 따라 매년 선박운항탄소집약도지수를 계산하 고 계산결과를 해양수산부장관에게 제출하여야 한다"
  },
  {
@@ -227,7 +227,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "제32조(선박 해양오염방지관리인) ①해양수산부령으로 정하는 선박의 소유자는 그 선박에 승무하는 선원 중에서 선장 을 보좌하여 선박으로부터의 오염물질 및 대기오염물질의 배출방지에 관한 업무를 관리하게 하기 위하여 대통령령 으로 정하는 자격을 갖춘 사람을 해양오염방지관리인"
  },
  {
@@ -246,7 +246,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "2.5 The supply-based CII which uses DWT as the capacity is referred to as AER, and the supply-based CII which uses GT as the capacity is referred to a"
  },
  {
@@ -265,7 +265,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "4.1 Mass of CO2 emissions (M) The total mass of CO2 is the sum of CO2 emissions (in grams) from all the fuel oil consumed on board a ship in a given c"
  },
  {
@@ -284,7 +284,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "2.4 An operational carbon intensity indicator (CII) reference line is defined as a curve representing the median attained operational carbon intensity"
  },
  {
@@ -303,7 +303,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "2.4 Operational carbon intensity rating means to assign a ranking label from among the five grades (A, B, C, D and E) to the ship based on the attaine"
  },
  {
@@ -322,7 +322,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "the middle 30% of individual ships across the fleet segment, in terms of the attained annual operational CIIs, are to be assigned rating C, while the"
  },
  {
@@ -348,7 +348,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "both under way and not under way) in a given calendar year, as follows: Ws= C×Dt (3) where:  C represents the ship's capacity: - For bulk carriers, t"
  },
  {
@@ -367,7 +367,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "2.10 A self-unloading bulk carrier is a bulk carrier with an onboard cargo handling system that is utilized to discharge dry bulk cargo via a boom con"
  },
  {
@@ -387,7 +387,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "Every vessel shall at all times proceed at a safe speed so that she can take proper and effective action to avoid collision and be stopped within a di"
  },
  {
@@ -406,7 +406,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "Bulk carrier 279,000 DWT and above 279,000 4745 0.622 less than 279,000 DWT DWT 4745 0.622 65,000 and above DWT 14405E7 2.071 Gas carrier less than 65"
  },
  {
@@ -425,7 +425,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "Tanker DWT 5247 0.610 Container ship DWT 1984 0.489 20,000 DWT and above DWT 31948 0.792 General cargo ship less than 20,000 DWT DWT 588 0.3885 Refrig"
  },
  {
@@ -444,7 +444,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "Container ship DWT 1984 0.489 20,000 DWT and above DWT 31948 0.792 General cargo ship less than 20,000 DWT DWT 588 0.3885 Refrigerated cargo carrier D"
  },
  {
@@ -472,7 +472,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "1 Diesel/Gas Oil … 42,700 0.8744 3.206 / 3 Heavy Fuel Oil ISO 8217 Grades … 40,200 0.8493 3.114",
   "note": "MEPC.364(79) 4~5쪽 CF 표가 Docling 추출에서 빠져(서버 청크에 3.114·2.750 없음) MEPC.395(82) 부록 연료별 CF 표도 정답으로 인정"
  },
@@ -501,8 +501,8 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
-  "source_quote": "6 Liquefied Natural Gas (LNG) … 48,000 0.7500 2.750",
+  "label_status": "confirmed",
+  "source_quote": "6 Liquefied Natural … 48,000 0.7500 2.750 … Gas (LNG)",
   "note": "MEPC.364(79) 4~5쪽 CF 표가 Docling 추출에서 빠져(서버 청크에 3.114·2.750 없음) MEPC.395(82) 부록 연료별 CF 표도 정답으로 인정"
  },
  {
@@ -521,7 +521,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "Bulk carrier DWT 0.86 0.94 1.06 1.18 65,000 DWT and above DWT 0.81 0.91 1.12 1.44 Gas carrier less than 65,000 DWT DWT 0.85 0.95 1.06 1.25 Tanker DWT"
  },
  {
@@ -540,7 +540,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "Tanker DWT 0.82 0.93 1.08 1.28 Container ship DWT 0.83 0.94 1.07 1.19 General cargo ship DWT 0.83 0.94 1.06 1.19 Refrigerated cargo carrier DWT 0.78 0"
  },
  {
@@ -559,7 +559,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "Container ship DWT 0.83 0.94 1.07 1.19 General cargo ship DWT 0.83 0.94 1.06 1.19 Refrigerated cargo carrier DWT 0.78 0.91 1.07 1.20 Combination carri"
  },
  {
@@ -578,7 +578,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "2027 13.625% 2028 16.250% 2029 18.875% 2030 21.500% \" *** I:\\MEPC\\MEPC 83-17-Add.1.docx"
  },
  {
@@ -597,7 +597,7 @@
    ],
    "source_fields": true
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "source_quote": "2030 21.500% \" *** I:\\MEPC\\MEPC 83-17-Add.1.docx"
  }
 ]

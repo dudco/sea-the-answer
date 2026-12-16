@@ -15,7 +15,7 @@
     }
    ]
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "repeat": 5
  },
  {
@@ -34,7 +34,7 @@
     }
    ]
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "perf03-3",
@@ -52,7 +52,7 @@
     }
    ]
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "perf03-4",
@@ -70,7 +70,7 @@
     }
    ]
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "perf03-5",
@@ -91,6 +91,6 @@
     }
    ]
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  }
 ]

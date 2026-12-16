@@ -6,6 +6,7 @@ import httpx
 import pytest
 
 from scripts import acceptance_run as runner
+from scripts import acceptance_label_check as labels
 from scripts import acceptance_score as scorer
 from scripts import acceptance_ships as ships
 
@@ -329,3 +330,26 @@ def test_operations_error_is_not_read_as_an_empty_fleet():
         lambda r: httpx.Response(401, json={"error": {"code": "AUTH_REQUIRED"}})))
     with pytest.raises(SystemExit, match="HTTP 401"):
         ships.remove("http://test", "admin", names=["해답호"], client=client, headers={}, log=lambda *_: None)
+
+
+# ------------------------------------------------------------------ label check (P7)
+
+def test_label_check_matches_quote_fragments_on_the_labelled_pages(tmp_path, monkeypatch):
+    pages = {("doc.pdf", 4): "6 Liquefied Natural   48,000  0.7500  2.750\n  Gas (LNG)", ("doc.pdf", 5): "other"}
+    read = lambda path, page: pages.get((path.name, page), "")
+    case = {"id": "x", "source_quote": "6 Liquefied Natural … 48,000 0.7500 2.750 … Gas (LNG)",
+            "expected": {"evidence": [{"document": "MEPC.364(79)", "pages": [4]}]}}
+    monkeypatch.setattr(labels, "pdf_for", lambda document: tmp_path / "doc.pdf")
+    assert labels.check_case(case, read)[0]["ok"] is True
+    moved = {**case, "expected": {"evidence": [{"document": "MEPC.364(79)", "pages": [5]}]}}
+    assert labels.check_case(moved, read)[0]["ok"] is False
+    assert labels.check_case({**case, "source_quote": ""}, read)[0]["ok"] is False
+    assert labels.check_case({"id": "t", "expected": {"evidence": [{"document": "문서", "pages": []}]}}, read) == []
+
+
+def test_every_checked_in_case_is_confirmed_with_a_quote_for_its_pages():
+    for path in sorted(labels.CASES.glob("*.json")):
+        for case in json.loads(path.read_text(encoding="utf-8")):
+            assert case["label_status"] == "confirmed", case["id"]
+            if any(t.get("pages") for t in case["expected"].get("evidence") or []):
+                assert labels.fragments(case.get("source_quote")), case["id"]
