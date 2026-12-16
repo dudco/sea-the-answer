@@ -172,7 +172,7 @@ def check_case(case, row, role=None):
     for spec in exp.get("values") or []:
         tol = spec.get("rel_tol", 0.001)
         in_tool = close(numeric_leaves([response.get("toolRuns"), response.get("operations"),
-                                        response.get("workflow")]), spec["value"], tol)
+                                        response.get("workflow"), response.get("position")]), spec["value"], tol)
         if response.get("generation") in TOOL_DISPLAY:
             in_text = "도구 표시" if in_tool else False
         else:

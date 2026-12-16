@@ -450,5 +450,62 @@
     "kind": "report_forms"
    }
   }
+ },
+ {
+  "id": "period-intensity",
+  "question": "해답호 지난달 CO2 배출량하고 탄소집약도 계산해줘",
+  "expected": {
+   "tools": [
+    "summarize_operations"
+   ],
+   "args": {
+    "ship_mentions": [
+     "해답호"
+    ],
+    "period_text": "지난달"
+   }
+  }
+ },
+ {
+  "id": "intensity-with-imo-basis",
+  "question": "별빛호 11월 탄소집약도랑 IMO 기준 같이 보여줘",
+  "expected": {
+   "tools": [
+    "assess_cii_reference_rating"
+   ],
+   "args": {
+    "ship_mentions": [
+     "별빛호"
+    ]
+   }
+  }
+ },
+ {
+  "id": "day-speed-position",
+  "question": "해답호 2026년 11월 3일 기록 속력이랑 위치 알려줘",
+  "expected": {
+   "tools": [
+    "get_last_recorded_position"
+   ],
+   "args": {
+    "ship_mentions": [
+     "해답호"
+    ]
+   }
+  }
+ },
+ {
+  "id": "current-voyage",
+  "question": "별빛호 지금 무슨 항차야?",
+  "expected": {
+   "tools": [
+    "get_last_recorded_position"
+   ],
+   "args": {
+    "ship_mentions": [
+     "별빛호"
+    ]
+   }
+  }
  }
 ]

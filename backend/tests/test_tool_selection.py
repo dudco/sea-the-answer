@@ -231,6 +231,32 @@ def test_mentions_must_come_from_the_question_or_previous_summary(monkeypatch):
     assert answer['status'] == 'needs_input' and 'MODEL_ARGUMENT_NOT_IN_QUESTION' in answer['warnings']
 
 
+def test_unwritten_document_name_falls_back_to_all_readable_documents(monkeypatch):
+    # Observed 2026-12-16 (acceptance dry run): the model picked ask_selected_documents with the full
+    # document title for a question that named it only in part; the answer stopped with no content.
+    answer, db = ask('비상 연락 절차의 확인 문구는 언제 써?',
+        [('ask_selected_documents', {'document_mentions': ['해답 선단 비상 연락 절차']})], monkeypatch)
+    assert 'MODEL_ARGUMENT_NOT_IN_QUESTION' not in answer.get('warnings', [])
+    body, evidence = db.document_calls[0]
+    assert body['task'] == 'documents' and body['mode'] == 'llm' and evidence == EVIDENCE
+    assert answer['routing']['requested'] == ['ask_selected_documents']
+    assert answer['routing']['fallback'] == {'tool': 'answer_from_documents', 'reason': 'MODEL_ARGUMENT_NOT_IN_QUESTION'}
+    # Data tools still stop: a ship or port the user did not write is never queried.
+    answer, _ = ask('우리 배 지난달 연료 합계 알려줘',
+        [('summarize_operations', {'ship_mentions': ['별빛호'], 'period_text': '지난달'})], monkeypatch)
+    assert 'MODEL_ARGUMENT_NOT_IN_QUESTION' in answer['warnings'] and 'fallback' not in answer['routing']
+
+
+def test_planner_rules_separate_period_intensity_from_mrv_and_cii(monkeypatch):
+    # Observed 2026-12-16: period CO2 + "탄소집약도" requests went to the MRV path, which asks for
+    # a reporting year and consent although the app's daily records answer them.
+    rules = planner.RULES
+    assert 'summarize_operations' in rules and '기간 탄소집약도' in rules
+    assert 'MRV' in registry.TOOLS['calculate_operations_and_mrv'].description
+    assert '탄소집약도' in registry.TOOLS['summarize_operations'].description
+    assert 'IMO 기준' in registry.TOOLS['assess_cii_reference_rating'].description
+
+
 def test_operations_tool_resolves_ships_and_dates_on_the_server(monkeypatch):
     monkeypatch.setattr(router.tool_dispatch.intent, 'local_today', lambda: __import__('datetime').date(2026, 11, 12))
     answer, db = ask('해답호 2025년 1월 연료 합계',
@@ -583,10 +609,11 @@ def test_shortened_ship_name_is_completed_only_from_the_question():
 
 # Recorded position ----------------------------------------------------------
 
-def sim_record(day, position, *, projected=False):
+def sim_record(day, position, *, projected=False, speed=None):
     label = '가상 예상 운항' if projected else '가상 운항'
     return {'id': f'a-{day}', 'version': 1, 'ship': 'a', 'date': day, 'position': position, 'sample': True,
-            'voyage': '모의 귀항 PSD→INC', 'note': f'{label} · 항해 중 · 홍해 · UTC 일자'}
+            'voyage': '모의 귀항 PSD→INC', 'note': f'{label} · 항해 중 · 홍해 · UTC 일자',
+            **({'speed': speed} if speed is not None else {})}
 
 
 class PositionStore(Store):
@@ -643,6 +670,24 @@ def test_position_asks_for_a_ship_and_reports_missing_records(monkeypatch):
     answer, _ = ask_position('별빛호 지금 어디야?',
         [('get_last_recorded_position', {'ship_mentions': ['별빛호']})], monkeypatch, [sim_record('2026-11-09', '1, 2')])
     assert answer['status'] == 'insufficient_evidence' and 'position' not in answer
+
+
+def test_position_answer_states_the_record_speed_and_voyage(monkeypatch):
+    # Observed 2026-12-16 (acceptance dry run): "...10월 15일 기록의 속력과 위치는?" and "현재 항차는?"
+    # went to this tool, which answered the position only.
+    records = [sim_record('2026-11-08', '30.1, 32.4', speed=11.52), sim_record('2026-11-09', '29.9, 32.5', speed=12.3)]
+    answer, _ = ask_position('해답호 2026년 11월 8일 기록의 속력과 위치는?',
+        [('get_last_recorded_position', {'ship_mentions': ['해답호']})], monkeypatch, records)
+    assert answer['position']['date'] == '2026-11-08' and answer['position']['speed'] == 11.52
+    assert '속력 11.52 kn' in answer['notice'] and '항차 모의 귀항 PSD→INC' in answer['notice']
+    answer, _ = ask_position('해답호 현재 항차는?',
+        [('get_last_recorded_position', {'ship_mentions': ['해답호']})], monkeypatch, records)
+    assert answer['position']['voyage'] == '모의 귀항 PSD→INC' and '항차 모의 귀항 PSD→INC' in answer['notice']
+    # A record without speed or voyage adds nothing rather than a placeholder.
+    bare = [{**sim_record('2026-11-09', '29.9, 32.5'), 'voyage': ''}]
+    answer, _ = ask_position('해답호 마지막 위치 알려줘',
+        [('get_last_recorded_position', {'ship_mentions': ['해답호']})], monkeypatch, bare)
+    assert answer['position']['speed'] is None and '속력' not in answer['notice'] and '항차' not in answer['notice']
 
 
 def test_operations_summary_counts_projected_days():

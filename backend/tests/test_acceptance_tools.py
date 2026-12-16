@@ -214,6 +214,9 @@ def test_tool_displayed_numbers_follow_the_tool_check():
     assert scorer.check_case(case, row(dict(tool, toolRuns=[])))["value:co2"]["result"] == "fail"
     llm = dict(tool, generation="llm")
     assert scorer.check_case(case, row(llm))["value:co2"]["result"] == "fail"
+    speed = {"id": "x", "expected": {"values": [{"label": "speed_kn", "value": "11.52"}]}}
+    position = dict(ANSWER, generation="tool", task="position", statements=[], position={"speed": 11.52})
+    assert scorer.check_case(speed, row(position))["value:speed_kn"]["result"] == "pass"
 
 
 def test_language_ignores_quoted_titles_and_retired_documents_are_named_not_cited():

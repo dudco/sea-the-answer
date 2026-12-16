@@ -212,6 +212,11 @@ export function createMainViews(model, views) {
             <p>
               {a.position.ship.name}{' · '}{a.position.position}
             </p>
+            {(a.position.speed != null || a.position.voyage) && <p data-testid={'recorded-position-detail'}>
+              {a.position.speed != null && <><UiText>{'속력'}</UiText> {a.position.speed} kn</>}
+              {a.position.speed != null && a.position.voyage ? ' · ' : ''}
+              {a.position.voyage && <><UiText>{'항차'}</UiText> {a.position.voyage}</>}
+            </p>}
             <p className={'small muted'}>
               <UiText>{a.position.asOf ? `${a.position.date} 24:00 UTC 기록 기준` : `${a.position.date} 운항기록 기준`}</UiText>
               {a.position.note ? <> · {a.position.note}</> : ''}
