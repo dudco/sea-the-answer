@@ -124,6 +124,9 @@
      ],
      "heading": "plan of corrective actions"
     }
+   ],
+   "retired": [
+    "MEPC.346(78)"
    ]
   },
   "label_status": "draft",
@@ -133,7 +136,11 @@
   "id": "func06-retired",
   "set": "FUNC-06",
   "question": "MEPC.338(76)에 나온 2027년 감축률은?",
-  "expected": {},
+  "expected": {
+   "retired": [
+    "MEPC.338(76)"
+   ]
+  },
   "label_status": "draft",
   "note": "MEPC.338(76)을 폐기 상태로 등록한 뒤: 폐기 문서 안내(질문에서 지정한 문서)와 근거에 MEPC.338(76) 없음을 확인"
  }

@@ -194,6 +194,41 @@ def test_cii_rating_language_and_no_answer_checks():
     assert scorer.check_case(absent, row(ANSWER))["no_answer"]["result"] == "review"
 
 
+def test_text_document_without_pages_matches_on_title_and_viewer_runs_check_hiding():
+    restricted = {"document": "비상 연락 절차"}
+    case = {"id": "x", "expected": {"evidence": [restricted], "hidden_from": ["viewer"],
+                                    "secret_phrases": ["남궁 하늘"]}}
+    shown = dict(ANSWER, evidence=[{"title": "(테스트용) 비상 연락 절차", "page": None, "heading": "1. 1차 연락",
+                                    "text": "야간 당번 남궁 하늘"}])
+    assert scorer.check_case(case, row(shown))["top5"]["result"] == "pass"
+    assert scorer.check_case(case, row(shown), "viewer")["hidden"]["result"] == "fail"
+    assert scorer.check_case(case, row(ANSWER), "viewer")["hidden"]["result"] == "pass"
+    leaked = dict(ANSWER, statements=[{"text": "남궁 하늘에게 연락합니다."}])
+    assert scorer.check_case(case, row(leaked), "viewer")["hidden"]["detail"]["leaked"] == ["남궁 하늘"]
+
+
+def test_tool_displayed_numbers_follow_the_tool_check():
+    case = {"id": "x", "expected": {"values": [{"label": "co2", "value": "311.4"}]}}
+    tool = dict(ANSWER, generation="tool", statements=[], toolRuns=[{"name": "calculate_emissions", "emission": 311.4}])
+    assert scorer.check_case(case, row(tool))["value:co2"]["detail"]["text"] == "도구 표시"
+    assert scorer.check_case(case, row(dict(tool, toolRuns=[])))["value:co2"]["result"] == "fail"
+    llm = dict(tool, generation="llm")
+    assert scorer.check_case(case, row(llm))["value:co2"]["result"] == "fail"
+
+
+def test_language_ignores_quoted_titles_and_retired_documents_are_named_not_cited():
+    english = {"id": "x", "expected": {"language": "en"}}
+    notice = "Insufficient evidence. The retired document 'MEPC.338(76) · CII 감축계수 지침' contains related content."
+    answer = dict(ANSWER, language="en", statements=[], notice=notice)
+    assert scorer.check_case(english, row(answer))["language"]["result"] == "pass"
+    retired = {"id": "x", "expected": {"retired": ["MEPC.338(76)"]}}
+    named = dict(ANSWER, retiredMatches=[{"title": "MEPC.338(76) · CII 감축계수 지침"}])
+    assert scorer.check_case(retired, row(named))["retired"]["result"] == "pass"
+    cited = dict(named, evidence=[{"title": "MEPC.338(76) · CII 감축계수 지침", "page": 3}])
+    assert scorer.check_case(retired, row(cited))["retired"]["result"] == "fail"
+    assert scorer.check_case(retired, row(ANSWER))["retired"]["result"] == "fail"
+
+
 def test_score_groups_verdicts_and_queues_reviews():
     cases = [{"id": "a", "set": "PERF-01", "expected": {"kind": "table", "evidence": [{"document": "MARPOL", "pages": [12]}]}},
              {"id": "b", "set": "RELI-04", "expected": {"no_answer": True}}]
@@ -222,7 +257,7 @@ def test_checked_in_case_files_load_and_name_registered_tools():
     folder = Path(runner.__file__).resolve().parent / "fixtures/acceptance"
     cases = runner.load_cases(sorted(folder.glob("*.json")))
     keys = {"tools", "report_draft", "evidence", "kind", "source_fields", "values", "contains",
-            "rating", "compliance", "language", "no_answer"}
+            "rating", "compliance", "language", "no_answer", "retired", "hidden_from", "secret_phrases"}
     assert len(cases) >= 172
     for case in cases:
         expected = case["expected"]
