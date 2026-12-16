@@ -683,6 +683,11 @@ def test_position_answer_states_the_record_speed_and_voyage(monkeypatch):
     answer, _ = ask_position('해답호 현재 항차는?',
         [('get_last_recorded_position', {'ship_mentions': ['해답호']})], monkeypatch, records)
     assert answer['position']['voyage'] == '모의 귀항 PSD→INC' and '항차 모의 귀항 PSD→INC' in answer['notice']
+    # qwen3.6:35b sends the date as period_text (2026-12-16); it is accepted, but the date comes from the question.
+    answer, store = ask_position('해답호 2026년 11월 8일 기록의 속력과 위치는?',
+        [('get_last_recorded_position', {'ship_mentions': ['해답호'], 'period_text': '2026년 11월 9일'})],
+        monkeypatch, records)
+    assert answer['position']['date'] == '2026-11-08' and answer['position']['speed'] == 11.52
     # A record without speed or voyage adds nothing rather than a placeholder.
     bare = [{**sim_record('2026-11-09', '29.9, 32.5'), 'voyage': ''}]
     answer, _ = ask_position('해답호 마지막 위치 알려줘',
