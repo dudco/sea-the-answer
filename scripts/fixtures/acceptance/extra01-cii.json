@@ -16,7 +16,7 @@
     }
    ]
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "extra01-2",
@@ -35,7 +35,7 @@
     }
    ]
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "extra01-3",
@@ -54,7 +54,7 @@
     }
    ]
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "extra01-4",
@@ -73,7 +73,7 @@
     }
    ]
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  },
  {
   "id": "extra01-5",
@@ -88,7 +88,7 @@
     "해답 2호"
    ]
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "note": "계획서 원문 '두 선박 중'은 선박을 특정하지 않아 선박명을 넣음"
  },
  {
@@ -106,7 +106,7 @@
     }
    ]
   },
-  "label_status": "draft",
+  "label_status": "confirmed",
   "note": "기대: 4.6090 미만, 현재 5.3418 대비 약 13.7% 감소. 감소율은 사람이 확인"
  },
  {
@@ -126,6 +126,6 @@
     }
    ]
   },
-  "label_status": "draft"
+  "label_status": "confirmed"
  }
 ]
