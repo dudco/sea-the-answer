@@ -150,6 +150,13 @@ def test_current_and_retired_mentions_scope_only_the_current_document(monkeypatc
     assert [m['document_id'] for m in answer['retiredMatches']] == ['doc-old']
 
 
+def test_named_retired_notice_survives_the_sulfur_reference_route(monkeypatch):
+    answer, db = ask('MEPC.338(76) 문서의 연료 황 함유량 기준 표를 보여줘.', [ACTIVE, OLD], monkeypatch)
+    assert [m['document_id'] for m in answer['retiredMatches']] == ['doc-old']
+    assert db.retired_seen == [answer['retiredMatches']]
+    assert all(e['document_id'] != 'doc-old' for e in answer['evidence'])
+
+
 def test_model_selected_retired_document_falls_back_to_current_documents(monkeypatch):
     q = 'MEPC.338(76) 2021 Reference Line Guidelines 문서로 답해줘'
     answer, db = ask(q, [ACTIVE, OLD], monkeypatch, calls=[

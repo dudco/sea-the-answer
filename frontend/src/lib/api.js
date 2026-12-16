@@ -13,6 +13,7 @@ export function createApiClient() {
   async function request(path, body, retry = true) {
     let response;
     const multipart = body instanceof FormData;
+    const questionRequest = ['/api/ask','/api/skills/run'].includes(path);
     try {
       response = await fetch(path, {
         method: body === undefined ? 'GET' : 'POST',
@@ -32,12 +33,13 @@ export function createApiClient() {
               }),
         },
         body: body === undefined || multipart ? body : JSON.stringify(body),
-        signal: AbortSignal.timeout(multipart ? 600000 : path.startsWith('/api/operations/import/') ? 120000 : ['/api/ask','/api/skills/run'].includes(path) ? askTimeoutMs : 32000),
+        signal: AbortSignal.timeout(multipart ? 600000 : path.startsWith('/api/operations/import/') ? 120000 : questionRequest ? askTimeoutMs : 32000),
       });
     } catch (error) {
       throw new ApiError(
         error.name === 'TimeoutError'
-          ? '응답 시간이 초과됐어요. 저장 요청이었다면 서버 초안을 먼저 확인해 주세요.'
+          ? (questionRequest ? '질의 응답 시간이 초과됐어요. 잠시 후 다시 시도하거나 질문 범위를 좁혀 주세요.'
+            : '응답 시간이 초과됐어요. 저장 요청이었다면 서버 초안을 먼저 확인해 주세요.')
           : '서버에 연결할 수 없어요. 실행 창을 확인하고 다시 연결해 주세요.',
         'NETWORK',
         0,
@@ -47,6 +49,10 @@ export function createApiClient() {
     try {
       data = await response.json();
     } catch {
+      if (questionRequest && [502,503,504].includes(response.status)) {
+        throw new ApiError('질의 서버의 응답을 받지 못했어요. 잠시 후 다시 시도해 주세요.',
+          'QUESTION_UPSTREAM_UNAVAILABLE',response.status);
+      }
       throw new ApiError(
         '서버 응답을 읽을 수 없어요. 서버 주소로 접속했는지 확인해 주세요.',
         'RESPONSE',
